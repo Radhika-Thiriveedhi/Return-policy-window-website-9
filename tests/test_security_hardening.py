@@ -12,3 +12,16 @@ def test_http_security_headers_present_on_responses():
     assert res.headers.get("Referrer-Policy") == "strict-origin-when-cross-origin"
     assert "geolocation=()" in res.headers.get("Permissions-Policy", "")
     assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+
+
+
+def test_safe_redirect_blocks_protocol_relative_and_backslash_urls():
+    from app import create_app
+    from utils.helpers import is_safe_redirect_url
+
+    app = create_app("testing")
+    with app.test_request_context("/auth/login"):
+        assert is_safe_redirect_url("/customer/dashboard") is True
+        assert is_safe_redirect_url("//evil.example.com/phish") is False
+        assert is_safe_redirect_url("/\\evil.example.com") is False
+        assert is_safe_redirect_url("https://evil.example.com") is False
