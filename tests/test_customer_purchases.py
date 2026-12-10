@@ -30,3 +30,16 @@ def test_customer_edit_purchase_and_pdf_export(seeded_client, seeded_app):
     pdf_res = seeded_client.get(f"/customer/purchase/{pid}/summary.pdf")
     assert pdf_res.status_code == 200
     assert pdf_res.data[:4] == b"%PDF"
+
+
+
+def test_cross_customer_purchase_isolation_and_delete_guard(seeded_client, seeded_app):
+    login_as(seeded_client, "marcus.chen@example.com", "Customer@123")
+    with seeded_app.app_context():
+        ananya = User.query.filter_by(email="ananya.sharma@example.com").first()
+        other_p = Purchase.query.filter_by(user_id=ananya.id).first()
+        other_id = other_p.id
+
+    assert seeded_client.get(f"/customer/purchase/{other_id}").status_code == 403
+    assert seeded_client.get(f"/customer/purchase/{other_id}/summary.pdf").status_code == 403
+    assert seeded_client.post(f"/customer/purchase/{other_id}/delete").status_code == 403
