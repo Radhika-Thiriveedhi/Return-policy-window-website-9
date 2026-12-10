@@ -60,3 +60,34 @@
     <span class="tracker-metric-value">{{ format_short_date(report_obj.deadline.deadline_date) }}</span>
   </div>
 {%- endmacro %}
+
+
+{% macro audit_checks_list(checks) -%}
+  {% for chk in checks %}
+    <div class="audit-row">
+      <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}">{{ '✓' if chk.passed else '!' }}</span>
+      <div>
+        <strong>{{ chk.label }}</strong>
+        <div class="field-hint">{{ chk.detail }}</div>
+      </div>
+    </div>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro history_timeline(entries, empty_text="No history recorded yet.") -%}
+  {% if entries %}
+    <div class="timeline">
+      {% for h in entries %}
+        <div class="timeline-item">
+          <div style="display:flex;justify-content:space-between;gap:.5rem;">
+            <strong style="font-size:.9rem;">{{ h.action.replace('_', ' ').title() }}</strong>
+            <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %H:%M') }}</span>
+          </div>
+          <div class="field-hint">{{ h.details }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="page-sub">{{ empty_text }}</p>
+  {% endif %}
+{%- endmacro %}
