@@ -70,3 +70,16 @@ def test_e2e_purchase_to_refunded_return_flow(seeded_client, seeded_app):
     with seeded_app.app_context():
         final = ReturnRequest.query.filter_by(id=tid).first()
         assert final.status == "refunded" and final.refund_amount == 135.0
+
+
+
+def test_e2e_customer_can_export_pdf_after_return_lifecycle(seeded_client, seeded_app):
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    with seeded_app.app_context():
+        purchase = Purchase.query.filter_by(user_id=2).first() or Purchase.query.first()
+        cust_email = purchase.customer.email
+        pid = purchase.id
+    if cust_email != "ananya.sharma@example.com":
+        login_as(seeded_client, cust_email, "Customer@123")
+    pdf = seeded_client.get(f"/customer/purchase/{pid}/summary.pdf")
+    assert pdf.status_code == 200 and pdf.data[:4] == b"%PDF"
