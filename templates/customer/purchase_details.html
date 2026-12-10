@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% from "_macros.html" import audit_checks_list, history_timeline, sidebar_rail, status_badge with context %}
 {% block title %}{{ purchase.product.product_name }} — Purchase Details{% endblock %}
 
 {% block content %}
@@ -32,15 +32,7 @@
         <h2 style="font-size:1.25rem;margin-bottom:.4rem;">Five-Point Eligibility Audit</h2>
         <p class="page-sub" style="margin-bottom:1rem;">{{ report.summary_headline }}</p>
         <div class="audit-list">
-          {% for chk in report.checks %}
-            <div class="audit-row">
-              <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}">{{ '✓' if chk.passed else '!' }}</span>
-              <div>
-                <strong>{{ chk.label }}</strong>
-                <div class="field-hint">{{ chk.detail }}</div>
-              </div>
-            </div>
-          {% endfor %}
+          {{ audit_checks_list(report.checks) }}
         </div>
       </section>
 
@@ -144,21 +136,7 @@
 
       <section class="card">
         <h3 style="margin-bottom:.75rem;">Purchase &amp; Return History</h3>
-        {% if purchase.history_entries %}
-          <div class="timeline">
-            {% for h in purchase.history_entries %}
-              <div class="timeline-item">
-                <div style="display:flex;justify-content:space-between;gap:.5rem;">
-                  <strong style="font-size:.9rem;">{{ h.action.replace('_', ' ').title() }}</strong>
-                  <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %H:%M') }}</span>
-                </div>
-                <div class="field-hint">{{ h.details }}</div>
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="page-sub">No history recorded yet.</p>
-        {% endif %}
+        {{ history_timeline(purchase.history_entries) }}
       </section>
     </div>
   </div>
