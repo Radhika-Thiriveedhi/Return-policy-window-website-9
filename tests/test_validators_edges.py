@@ -19,3 +19,8 @@ def test_parser_none_and_whitespace_inputs():
     assert is_valid_email(None) is False
     assert is_allowed_file("noextension", {"pdf"}) is False
     assert slugify_text("   ") == "item"
+
+
+
+def test_slugify_handles_punctuation_clusters():
+    assert slugify_text("---Hello___World!!---") == "hello-world"
