@@ -234,3 +234,20 @@ def evaluate_eligibility(
         active_request_status=active_req.status if active_req else None,
         active_request_ticket=active_req.ticket_code if active_req else None,
     )
+
+
+
+def summarize_purchase_windows(purchases: list, expiring_soon_days: int = 3) -> dict:
+    """Compute eligible, expiring-soon, expired, and active-ticket counts for a list of purchases."""
+    summary = {"total": len(purchases), "eligible": 0, "expiring_soon": 0, "expired": 0, "active_tickets": 0}
+    for purchase in purchases:
+        rep = evaluate_eligibility(purchase, expiring_soon_days=expiring_soon_days)
+        if rep.is_eligible:
+            summary["eligible"] += 1
+        if rep.overall_status == "expiring_soon":
+            summary["expiring_soon"] += 1
+        if rep.overall_status == "expired":
+            summary["expired"] += 1
+        if rep.active_request_ticket:
+            summary["active_tickets"] += 1
+    return summary
