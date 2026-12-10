@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
-from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -212,4 +212,28 @@ def return_status():
         "returns/return_status.html",
         tickets=tickets,
         status_filter=status_filter,
+    )
+
+
+
+@return_bp.route("/api/my-tickets")
+@role_required("customer")
+def my_tickets_api():
+    """Return customer's return requests serialized as JSON."""
+    tickets = ReturnRequest.query.filter_by(user_id=current_user.id).order_by(ReturnRequest.created_at.desc()).all()
+    return jsonify(
+        {
+            "count": len(tickets),
+            "tickets": [
+                {
+                    "id": t.id,
+                    "ticket_code": t.ticket_code,
+                    "status": t.status,
+                    "reason": t.reason,
+                    "requested_resolution": t.requested_resolution,
+                    "refund_amount": t.refund_amount,
+                }
+                for t in tickets
+            ],
+        }
     )
