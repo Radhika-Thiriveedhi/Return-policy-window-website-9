@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pytest
 
 from app import create_app
@@ -30,8 +31,6 @@ def seeded_app(tmp_path):
         EVIDENCE_UPLOAD_FOLDER=str(tmp_path / "uploads" / "return_evidence"),
     )
     for key in ("UPLOAD_FOLDER", "INVOICE_UPLOAD_FOLDER", "PHOTO_UPLOAD_FOLDER", "EVIDENCE_UPLOAD_FOLDER"):
-        import os
-
         os.makedirs(app.config[key], exist_ok=True)
 
     with app.app_context():
