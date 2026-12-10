@@ -227,6 +227,20 @@ def shop_data_api(shop_id: int):
     )
 
 
+def _render_add_purchase_form(shops, form_data, status_code: int = 200):
+    rendered = render_template(
+        "customer/add_purchase.html",
+        shops=shops,
+        conditions=ITEM_CONDITIONS,
+        currencies=list(CURRENCY_SYMBOLS.keys()),
+        categories=CATEGORY_CHOICES,
+        timezones=TIMEZONE_CHOICES,
+        form_data=form_data,
+        today_iso=date.today().isoformat(),
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
 @customer_bp.route("/add-purchase", methods=["GET", "POST"])
 @role_required("customer")
 def add_purchase():
@@ -328,19 +342,7 @@ def add_purchase():
             remove_uploaded_file(current_app.config["PHOTO_UPLOAD_FOLDER"], photo_saved)
             for msg in errors:
                 flash(msg, "danger")
-            return (
-                render_template(
-                    "customer/add_purchase.html",
-                    shops=shops,
-                    conditions=ITEM_CONDITIONS,
-                    currencies=list(CURRENCY_SYMBOLS.keys()),
-                    categories=CATEGORY_CHOICES,
-                    timezones=TIMEZONE_CHOICES,
-                    form_data=request.form,
-                    today_iso=date.today().isoformat(),
-                ),
-                400,
-            )
+            return _render_add_purchase_form(shops, request.form, status_code=400)
 
         if seller_mode == "custom":
             selected_shop, selected_product, selected_policy = ensure_custom_shop_product_policy(
@@ -421,16 +423,7 @@ def add_purchase():
         )
         return redirect(url_for("customer.purchase_details", purchase_id=purchase.id))
 
-    return render_template(
-        "customer/add_purchase.html",
-        shops=shops,
-        conditions=ITEM_CONDITIONS,
-        currencies=list(CURRENCY_SYMBOLS.keys()),
-        categories=CATEGORY_CHOICES,
-        timezones=TIMEZONE_CHOICES,
-        form_data={},
-        today_iso=date.today().isoformat(),
-    )
+    return _render_add_purchase_form(shops, {})
 
 
 @customer_bp.route("/purchase/<int:purchase_id>")
