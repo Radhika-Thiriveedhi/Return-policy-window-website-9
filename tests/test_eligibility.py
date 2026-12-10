@@ -170,3 +170,16 @@ def test_used_condition_and_missing_packaging_trigger_policy_failures():
     assert rep.is_eligible is False
     assert rep.restocking_fee_amount == 30.0
     assert rep.estimated_refund_amount == 170.0
+
+
+
+def test_summarize_purchase_windows_counts_statuses(seeded_app):
+    from models.purchase import Purchase
+    from models.user import User
+    from services.eligibility_service import summarize_purchase_windows
+
+    with seeded_app.app_context():
+        user = User.query.filter_by(email="ananya.sharma@example.com").first()
+        summary = summarize_purchase_windows(Purchase.query.filter_by(user_id=user.id).all())
+        assert summary["total"] >= 4
+        assert summary["eligible"] + summary["expired"] <= summary["total"]
