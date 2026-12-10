@@ -25,3 +25,12 @@ def test_safe_redirect_blocks_protocol_relative_and_backslash_urls():
         assert is_safe_redirect_url("//evil.example.com/phish") is False
         assert is_safe_redirect_url("/\\evil.example.com") is False
         assert is_safe_redirect_url("https://evil.example.com") is False
+
+
+
+def test_purchase_js_contains_zero_innerhtml_sinks():
+    from pathlib import Path
+
+    js_text = Path("static/js/purchase.js").read_text(encoding="utf-8")
+    assert ".innerHTML" not in js_text
+    assert "replaceChildren" in js_text
