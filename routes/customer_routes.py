@@ -228,6 +228,7 @@ def shop_data_api(shop_id: int):
 
 
 def _render_add_purchase_form(shops, form_data, status_code: int = 200):
+    """Render add_purchase.html with consistent dropdown context and status."""
     rendered = render_template(
         "customer/add_purchase.html",
         shops=shops,
