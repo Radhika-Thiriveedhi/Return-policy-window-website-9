@@ -221,7 +221,7 @@ def count_active_shop_policies(shop_id: int) -> int:
 
 
 def get_policy_adoption_summary() -> dict:
-    """Summarize active, product-specific, and default policies across all storefronts."""
+    """Aggregate active, default, and SKU-scoped return policies platform-wide."""
     active = ReturnPolicy.query.filter_by(is_active=True).all()
     return {
         "total": ReturnPolicy.query.count(),
