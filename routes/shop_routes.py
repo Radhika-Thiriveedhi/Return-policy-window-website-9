@@ -303,57 +303,30 @@ def edit_policy(policy_id: int):
     products = Product.query.filter_by(shop_id=shop.id, is_active=True).all()
 
     if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        return_days = parse_positive_int(request.form.get("return_days"))
-        day_type = (request.form.get("day_type") or "calendar").strip()
-        inclusive = request.form.get("inclusive_deadline") == "on"
-        tz_name = (request.form.get("timezone") or shop.default_timezone).strip()
-        conditions = (request.form.get("conditions") or "").strip()
-        refund_type = (request.form.get("refund_type") or "original_payment").strip()
-        product_id_raw = parse_positive_int(request.form.get("product_id"))
-        category_scope = (request.form.get("category_scope") or "").strip()
-        restocking_fee = parse_non_negative_float(request.form.get("restocking_fee_pct"), default=0.0)
-        requires_receipt = request.form.get("requires_receipt") == "on"
-        requires_packaging = request.form.get("requires_original_packaging") == "on"
-        requires_unused = request.form.get("requires_unused") == "on"
-        is_default = request.form.get("is_default") == "on"
+        f = _extract_policy_form_fields(shop)
         is_active = request.form.get("is_active") == "on"
 
-        if len(title) < 3 or return_days is None:
+        if len(f["title"]) < 3 or f["return_days"] is None:
             flash("Valid policy title and return days are required.", "danger")
-            return render_template(
-                "shop/edit_policy.html",
-                shop=shop,
-                policy=policy,
-                products=products,
-                refund_types=REFUND_TYPES,
-                day_types=DAY_TYPES,
-                categories=CATEGORY_CHOICES,
-                timezones=TIMEZONE_CHOICES,
-            ), 400
+            return _render_policy_view("shop/edit_policy.html", status_code=400, shop=shop, policy=policy, products=products)
 
-        target_product_id = None
-        if product_id_raw:
-            prod = db.session.get(Product, product_id_raw)
-            if prod and prod.shop_id == shop.id:
-                target_product_id = prod.id
-
+        target_product_id = _resolve_shop_product_id(shop, f["product_id_raw"])
         update_policy(
             policy,
-            title=title,
-            return_days=return_days,
-            day_type=day_type,
-            inclusive_deadline=inclusive,
-            timezone=tz_name if is_valid_timezone(tz_name) else shop.default_timezone,
-            conditions=conditions,
-            refund_type=refund_type if refund_type in dict(REFUND_TYPES) else policy.refund_type,
-            requires_receipt=requires_receipt,
-            requires_original_packaging=requires_packaging,
-            requires_unused=requires_unused,
-            restocking_fee_pct=restocking_fee or 0.0,
+            title=f["title"],
+            return_days=f["return_days"],
+            day_type=f["day_type"],
+            inclusive_deadline=f["inclusive"],
+            timezone=f["tz_name"] if is_valid_timezone(f["tz_name"]) else shop.default_timezone,
+            conditions=f["conditions"],
+            refund_type=f["refund_type"] if f["refund_type"] in dict(REFUND_TYPES) else policy.refund_type,
+            requires_receipt=f["requires_receipt"],
+            requires_original_packaging=f["requires_packaging"],
+            requires_unused=f["requires_unused"],
+            restocking_fee_pct=f["restocking_fee"] or 0.0,
             product_id=target_product_id,
-            category_scope=category_scope or None,
-            is_default=is_default and target_product_id is None,
+            category_scope=f["category_scope"] or None,
+            is_default=f["is_default"] and target_product_id is None,
             is_active=is_active,
         )
         db.session.commit()
@@ -363,16 +336,7 @@ def edit_policy(policy_id: int):
         )
         return redirect(url_for("shop.policies"))
 
-    return render_template(
-        "shop/edit_policy.html",
-        shop=shop,
-        policy=policy,
-        products=products,
-        refund_types=REFUND_TYPES,
-        day_types=DAY_TYPES,
-        categories=CATEGORY_CHOICES,
-        timezones=TIMEZONE_CHOICES,
-    )
+    return _render_policy_view("shop/edit_policy.html", shop=shop, policy=policy, products=products)
 
 
 @shop_bp.route("/return-requests")
