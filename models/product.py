@@ -5,9 +5,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from extensions import db
+from models.mixins import ActiveFlagMixin, TimestampMixin
 
 
-class Product(db.Model):
+class Product(ActiveFlagMixin, TimestampMixin, db.Model):
     """Product listed under a seller shop."""
 
     __tablename__ = "products"
@@ -19,12 +20,7 @@ class Product(db.Model):
     sku = db.Column(db.String(64), nullable=True)
     unit_price = db.Column(db.Float, nullable=False, default=0.0)
     description = db.Column(db.Text, nullable=True)
-    is_active = db.Column(db.Boolean, nullable=False, default=True)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
+
 
     shop = db.relationship("Shop", back_populates="products")
     policies = db.relationship("ReturnPolicy", back_populates="product")
