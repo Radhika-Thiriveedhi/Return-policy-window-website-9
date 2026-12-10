@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}403 — Access Restricted | ReturnWindow{% endblock %}
+{% block content %}
+<div class="container" style="padding:3.5rem 1.25rem;max-width:620px;">
+  <div class="card" style="text-align:center;padding:2.4rem;">
+    <span class="badge badge-expired" style="margin-bottom:.9rem;">403 · Forbidden</span>
+    <h1>You don't have access to this workspace</h1>
+    <p class="page-sub" style="margin-bottom:1.5rem;">
+      This page belongs to a different account role or another user's purchase record.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('public.index') }}">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}500 — Server Error | ReturnWindow{% endblock %}
+{% block content %}
+<div class="container" style="padding:3.5rem 1.25rem;max-width:620px;">
+  <div class="card" style="text-align:center;padding:2.4rem;">
+    <span class="badge badge-expired" style="margin-bottom:.9rem;">500 · Server Error</span>
+    <h1>Something unexpected happened</h1>
+    <p class="page-sub" style="margin-bottom:1.5rem;">
+      Your purchase records are safe. Please try refreshing or returning to your dashboard.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('public.index') }}">Return to Home</a>
+  </div>
+</div>
+{% endblock %}

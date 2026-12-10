@@ -1,0 +1,92 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Request Return — {{ purchase.product.product_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('returns') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Submit Return Request</h1>
+        <p class="page-sub">{{ purchase.product.product_name }} · {{ purchase.shop.shop_name }} ({{ purchase.reference_code }})</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('customer.purchase_details', purchase_id=purchase.id) }}">&larr; Back to Purchase</a>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem;">
+        <div>
+          <strong>Eligibility Pre-Check</strong>
+          <div class="field-hint">{{ report.summary_headline }}</div>
+        </div>
+        {{ status_badge(report.overall_status, report.overall_label) }}
+      </div>
+
+      {% if not report.is_eligible %}
+        <div class="audit-list" style="margin-bottom:1rem;">
+          {% for chk in report.checks %}
+            <div class="audit-row">
+              <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}">{{ '✓' if chk.passed else '!' }}</span>
+              <div>
+                <strong>{{ chk.label }}</strong>
+                <div class="field-hint">{{ chk.detail }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+        <a class="btn btn-secondary" href="{{ url_for('customer.edit_purchase', purchase_id=purchase.id) }}">Update Condition or Proof</a>
+      {% else %}
+        <div class="tracker-metrics" style="margin-bottom:1.15rem;">
+          <div>
+            <span class="tracker-metric-label">Cutoff Date</span>
+            <span class="tracker-metric-value">{{ format_short_date(report.deadline.deadline_date) }} ({{ report.deadline.countdown_label }})</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Estimated Refund</span>
+            <span class="tracker-metric-value">{{ format_money(report.estimated_refund_amount, purchase.currency) }}</span>
+          </div>
+        </div>
+
+        <form method="post" action="{{ url_for('returns.request_return', purchase_id=purchase.id) }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="ret-reason">Reason for Return</label>
+              <select id="ret-reason" name="reason" required>
+                <option value="">Choose a reason...</option>
+                {% for val, lbl in reasons %}
+                  <option value="{{ val }}" {{ 'selected' if form_data.get('reason') == val }}>{{ lbl }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ret-res">Preferred Resolution</label>
+              <select id="ret-res" name="requested_resolution">
+                <option value="original_payment" {{ 'selected' if purchase.snapshot_refund_type == 'original_payment' }}>Original payment method</option>
+                <option value="store_credit" {{ 'selected' if purchase.snapshot_refund_type == 'store_credit' }}>Store credit / voucher</option>
+                <option value="exchange_only" {{ 'selected' if purchase.snapshot_refund_type == 'exchange_only' }}>Replacement / exchange</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="ret-desc">Detailed Explanation for the Seller</label>
+              <textarea id="ret-desc" name="description" required minlength="10" placeholder="Describe item condition, packaging status, or any defects observed...">{{ form_data.get('description', '') }}</textarea>
+            </div>
+            <div class="form-group full">
+              <label for="ret-evidence">Condition / Defect Photo Evidence (optional, PNG/JPG/WEBP)</label>
+              <div class="upload-box">
+                <input id="ret-evidence" type="file" name="evidence_file" accept=".png,.jpg,.jpeg,.webp">
+              </div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <a class="btn btn-ghost" href="{{ url_for('customer.purchase_details', purchase_id=purchase.id) }}">Cancel</a>
+            <button type="submit" class="btn btn-primary">Submit Return Claim</button>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

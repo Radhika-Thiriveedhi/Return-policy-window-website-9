@@ -1,0 +1,55 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Add Product — {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('products') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Add Catalog Product</h1>
+        <p class="page-sub">New items automatically inherit your store default return policy unless overridden.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('shop.products') }}">&larr; Back to Catalog</a>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('shop.add_product') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="prod-name">Product Name</label>
+            <input id="prod-name" type="text" name="product_name" value="{{ form_data.get('product_name', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label for="prod-cat">Category</label>
+            <select id="prod-cat" name="category">
+              {% for c in categories %}
+                <option value="{{ c }}" {{ 'selected' if form_data.get('category', shop.category) == c }}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prod-sku">SKU / Model Code</label>
+            <input id="prod-sku" type="text" name="sku" value="{{ form_data.get('sku', '') }}">
+          </div>
+          <div class="form-group">
+            <label for="prod-price">Unit Price (USD)</label>
+            <input id="prod-price" type="number" step="0.01" min="0" name="unit_price" value="{{ form_data.get('unit_price', '0.00') }}">
+          </div>
+          <div class="form-group full">
+            <label for="prod-desc">Short Description</label>
+            <textarea id="prod-desc" name="description">{{ form_data.get('description', '') }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('shop.products') }}">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

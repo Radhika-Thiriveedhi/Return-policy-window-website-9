@@ -1,0 +1,70 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Preferences — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('profile') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Account &amp; Alert Preferences</h1>
+        <p class="page-sub">Configure your default timezone and how early ReturnWindow warns you before deadlines close.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="font-size:1.2rem;margin-bottom:1rem;">Profile &amp; Reminders</h2>
+        <form method="post" action="{{ url_for('customer.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="profile">
+          <div class="form-group">
+            <label for="prof-name">Full name</label>
+            <input id="prof-name" type="text" name="name" value="{{ current_user.name }}" required>
+          </div>
+          <div class="form-group">
+            <label for="prof-phone">Phone (optional)</label>
+            <input id="prof-phone" type="text" name="phone" value="{{ current_user.phone or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="prof-tz">Default Timezone</label>
+            <select id="prof-tz" name="timezone">
+              {% for tz_val, tz_label in timezones %}
+                <option value="{{ tz_val }}" {{ 'selected' if current_user.timezone == tz_val }}>{{ tz_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="prof-lead">Expiring-soon alert lead time (days before cutoff)</label>
+            <input id="prof-lead" type="number" min="1" max="14" name="alert_lead_days" value="{{ current_user.alert_lead_days }}">
+          </div>
+          <button type="submit" class="btn btn-primary">Save Preferences</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 style="font-size:1.2rem;margin-bottom:1rem;">Change Password</h2>
+        <form method="post" action="{{ url_for('customer.profile') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="action" value="password">
+          <div class="form-group">
+            <label for="cur-pw">Current password</label>
+            <input id="cur-pw" type="password" name="current_password" required>
+          </div>
+          <div class="form-group">
+            <label for="new-pw">New password</label>
+            <input id="new-pw" type="password" name="new_password" required minlength="8">
+          </div>
+          <div class="form-group">
+            <label for="conf-pw">Confirm new password</label>
+            <input id="conf-pw" type="password" name="confirm_password" required>
+          </div>
+          <button type="submit" class="btn btn-secondary">Update Password</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

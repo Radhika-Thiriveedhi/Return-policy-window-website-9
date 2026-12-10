@@ -1,0 +1,55 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Purchase Ledger — Admin | ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('purchases') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Platform Purchase Ledger</h1>
+        <p class="page-sub">All customer-registered purchases with their locked policy snapshots and computed deadlines.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('admin.export_csv') }}">Download CSV</a>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ref</th>
+            <th>Customer</th>
+            <th>Product &amp; Seller</th>
+            <th>Purchased</th>
+            <th>Locked Window</th>
+            <th>Deadline</th>
+            <th>Amount</th>
+            <th>Eligibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+            {% set p = row.purchase %}
+            {% set r = row.report %}
+            <tr>
+              <td class="mono">{{ p.reference_code }}</td>
+              <td>{{ p.customer.email }}</td>
+              <td>
+                <strong>{{ p.product.product_name }}</strong>
+                <div class="field-hint">{{ p.shop.shop_name }}</div>
+              </td>
+              <td>{{ format_short_date(p.purchase_date) }}</td>
+              <td>{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</td>
+              <td>{{ format_short_date(r.deadline.deadline_date) }}</td>
+              <td>{{ format_money(p.total_amount, p.currency) }}</td>
+              <td>{{ status_badge(r.overall_status, r.overall_label) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

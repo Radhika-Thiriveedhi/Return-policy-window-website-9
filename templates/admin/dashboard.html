@@ -1,0 +1,98 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Admin Console — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('dashboard') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Platform Oversight Console</h1>
+        <p class="page-sub">Monitor customers, verified sellers, policy standards, and live return activity.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('admin.export_csv') }}">Export CSV Ledger</a>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value">{{ stats.users }}</div>
+        <div class="kpi-meta">{{ stats.customers }} customers · {{ stats.shop_owners }} owners</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Sellers &amp; Shops</div>
+        <div class="kpi-value">{{ stats.shops }}</div>
+        <div class="kpi-meta">{{ stats.verified_shops }} verified · {{ stats.policies }} active policies</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tracked Purchases</div>
+        <div class="kpi-value">{{ stats.purchases }}</div>
+        <div class="kpi-meta">Locked with policy snapshots</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Return Tickets</div>
+        <div class="kpi-value">{{ stats.return_requests }}</div>
+        <div class="kpi-meta">{{ stats.open_requests }} open / awaiting review</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+          <h3 style="margin:0;">Latest Purchases</h3>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.purchases') }}">All Purchases</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ref</th><th>Product &amp; Seller</th><th>Deadline</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {% for row in purchase_rows %}
+                <tr>
+                  <td class="mono">{{ row.purchase.reference_code }}</td>
+                  <td>
+                    <strong>{{ row.purchase.product.product_name }}</strong>
+                    <div class="field-hint">{{ row.purchase.shop.shop_name }}</div>
+                  </td>
+                  <td>{{ format_short_date(row.report.deadline.deadline_date) }}</td>
+                  <td>{{ status_badge(row.report.overall_status, row.report.overall_label) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem;">
+          <h3 style="margin:0;">Recent Return Requests</h3>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.reports') }}">Reports</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ticket</th><th>Seller</th><th>Status</th><th>Inspect</th></tr>
+            </thead>
+            <tbody>
+              {% for req in recent_requests %}
+                <tr>
+                  <td class="mono">{{ req.ticket_code }}</td>
+                  <td>
+                    <strong>{{ req.shop.shop_name }}</strong>
+                    <div class="field-hint">{{ req.customer.name }}</div>
+                  </td>
+                  <td>{{ status_badge(req.status, req.status.replace('_', ' ').title()) }}</td>
+                  <td><a class="btn btn-secondary btn-sm" href="{{ url_for('returns.request_details', request_id=req.id) }}">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

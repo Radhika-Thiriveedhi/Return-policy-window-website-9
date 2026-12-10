@@ -1,0 +1,39 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Return History — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('history') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Return &amp; Purchase History</h1>
+        <p class="page-sub">Immutable timeline of purchase registrations, proof updates, return claims, and seller reviews.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      {% if entries %}
+        <div class="timeline">
+          {% for h in entries %}
+            <div class="timeline-item">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                <div>
+                  <strong>{{ h.action.replace('_', ' ').title() }}</strong>
+                  <span class="mono field-hint">· {{ h.purchase.reference_code }} ({{ h.purchase.product.product_name }})</span>
+                </div>
+                <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %Y · %H:%M UTC') }}</span>
+              </div>
+              <p style="margin:.25rem 0 0;color:var(--text-secondary);font-size:.9rem;">{{ h.details }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="page-sub">No history events logged yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

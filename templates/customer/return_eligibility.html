@@ -1,0 +1,84 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Return Eligibility Summary — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('eligibility') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Return Eligibility Summary</h1>
+        <p class="page-sub">Live 5-point audit across window, policy terms, item condition, proof, and existing claims.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('customer.add_purchase') }}">+ Register Purchase</a>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="kpi-card">
+        <div class="kpi-label">Ready to Return</div>
+        <div class="kpi-value">{{ totals.eligible_count }}</div>
+        <div class="kpi-meta">Passes all 5 eligibility gates</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Action Needed</div>
+        <div class="kpi-value">{{ totals.action_needed_count }}</div>
+        <div class="kpi-meta">Inside window, missing proof or condition</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Eligible Refund Value</div>
+        <div class="kpi-value">{{ format_money(totals.total_refundable) }}</div>
+        <div class="kpi-meta">After applicable restocking fees</div>
+      </div>
+    </div>
+
+    {% if reports %}
+      <div style="display:flex;flex-direction:column;gap:1rem;">
+        {% for item in reports %}
+          {% set p = item.purchase %}
+          {% set r = item.report %}
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem;">
+              <div>
+                <div style="display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;">
+                  <h3 style="margin:0;">{{ p.product.product_name }}</h3>
+                  {{ status_badge(r.overall_status, r.overall_label) }}
+                </div>
+                <div class="field-hint" style="margin-top:.2rem;">
+                  {{ p.shop.shop_name }} · Deadline {{ format_short_date(r.deadline.deadline_date) }} ({{ r.deadline.countdown_label }}) ·
+                  Est. Refund: <strong>{{ format_money(r.estimated_refund_amount, p.currency) }}</strong>
+                </div>
+              </div>
+              <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.download_eligibility_pdf', purchase_id=p.id) }}">PDF Packet</a>
+                <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.edit_purchase', purchase_id=p.id) }}">Update Proof</a>
+                {% if r.is_eligible %}
+                  <a class="btn btn-primary btn-sm" href="{{ url_for('returns.request_return', purchase_id=p.id) }}">Start Return</a>
+                {% endif %}
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.5rem;">
+              {% for chk in r.checks %}
+                <div class="card-subtle" style="padding:.6rem .75rem;">
+                  <div style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;font-weight:600;">
+                    <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}" style="width:18px;height:18px;font-size:.7rem;">{{ '✓' if chk.passed else '!' }}</span>
+                    <span>{{ chk.label }}</span>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No purchases">
+        <h3>No purchases to audit</h3>
+        <p class="page-sub">Register a purchase first to see its eligibility breakdown.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Edit Purchase — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('purchases') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Update Condition &amp; Proof</h1>
+        <p class="page-sub">{{ purchase.product.product_name }} · {{ purchase.shop.shop_name }} ({{ purchase.reference_code }})</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('customer.purchase_details', purchase_id=purchase.id) }}">&larr; Back to Details</a>
+    </div>
+
+    <div class="card">
+      <div class="alert alert-info" style="margin-bottom:1.15rem;">
+        <span>
+          Locked policy snapshot: <strong>{{ purchase.snapshot_return_days }} {{ purchase.snapshot_day_type }} days</strong>
+          ({{ purchase.snapshot_policy_title }}). Editing item condition or uploading an invoice keeps this original policy intact.
+        </span>
+      </div>
+
+      <form method="post" action="{{ url_for('customer.edit_purchase', purchase_id=purchase.id) }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="edit-date">Purchase Date</label>
+            <input id="edit-date" type="date" name="purchase_date" value="{{ purchase.purchase_date.isoformat() }}" max="{{ today_iso }}" {{ 'readonly' if purchase.active_return_request }}>
+          </div>
+          <div class="form-group">
+            <label for="edit-order">Order / Invoice Number</label>
+            <input id="edit-order" type="text" name="order_number" value="{{ purchase.order_number or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="edit-price">Unit Price ({{ purchase.currency }})</label>
+            <input id="edit-price" type="number" step="0.01" min="0" name="price" value="{{ purchase.price }}" {{ 'readonly' if purchase.active_return_request }}>
+          </div>
+          <div class="form-group">
+            <label for="edit-qty">Quantity</label>
+            <input id="edit-qty" type="number" min="1" name="quantity" value="{{ purchase.quantity }}" {{ 'readonly' if purchase.active_return_request }}>
+          </div>
+          <div class="form-group">
+            <label for="edit-condition">Item Condition</label>
+            <select id="edit-condition" name="item_condition">
+              {% for c_val, c_label in conditions %}
+                <option value="{{ c_val }}" {{ 'selected' if purchase.item_condition == c_val }}>{{ c_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <span class="field-label">Packaging &amp; Tags</span>
+            <div class="check-list">
+              <label class="check-row"><input type="checkbox" name="has_original_packaging" {{ 'checked' if purchase.has_original_packaging }}><span>Original packaging intact</span></label>
+              <label class="check-row"><input type="checkbox" name="tags_intact" {{ 'checked' if purchase.tags_intact }}><span>Tags attached</span></label>
+              <label class="check-row"><input type="checkbox" name="is_damaged_or_defective" {{ 'checked' if purchase.is_damaged_or_defective }}><span>Arrived damaged or defective</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-invoice">Upload / Replace Invoice</label>
+            <div class="upload-box">
+              <input id="edit-invoice" type="file" name="invoice_file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+              {% if purchase.invoice_filename %}<div class="field-hint" style="margin-top:.35rem;">Current: {{ purchase.invoice_filename }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-photo">Upload / Replace Product Photo</label>
+            <div class="upload-box">
+              <input id="edit-photo" type="file" name="product_photo" accept=".png,.jpg,.jpeg,.webp">
+              {% if purchase.product_photo_filename %}<div class="field-hint" style="margin-top:.35rem;">Current: {{ purchase.product_photo_filename }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group full">
+            <label for="edit-notes">Notes</label>
+            <textarea id="edit-notes" name="notes">{{ purchase.notes or '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('customer.purchase_details', purchase_id=purchase.id) }}">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

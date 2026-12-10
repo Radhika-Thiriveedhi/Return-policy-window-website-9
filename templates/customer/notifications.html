@@ -1,0 +1,68 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Notifications — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('notifications') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Deadline &amp; Return Alerts</h1>
+        <p class="page-sub">Automatic reminders triggered {{ current_user.alert_lead_days }} days before return windows close.</p>
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.notifications', filter='all' if filter_mode == 'unread' else 'unread') }}">
+          {{ 'Show All' if filter_mode == 'unread' else 'Unread Only' }}
+        </a>
+        <form method="post" action="{{ url_for('customer.mark_all_notifications_read') }}" style="margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-sm">Mark All Read</button>
+        </form>
+      </div>
+    </div>
+
+    {% if notifications %}
+      <div style="display:flex;flex-direction:column;gap:.75rem;">
+        {% for n in notifications %}
+          <div class="card {{ 'unread' if not n.is_read }}" data-notif-card
+               style="{{ 'border-color:var(--accent-border);' if not n.is_read else 'opacity:.82;' }}">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;">
+              <div>
+                <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem;">
+                  <span class="badge {{ 'badge-expiring_soon' if n.category == 'deadline_warning' else ('badge-expired' if n.category == 'deadline_expired' else 'badge-eligible') }}">
+                    {{ n.category.replace('_', ' ').title() }}
+                  </span>
+                  <span class="mono field-hint">{{ n.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+                </div>
+                <strong style="font-size:1.02rem;">{{ n.title }}</strong>
+                <p style="margin:.25rem 0 .5rem;color:var(--text-secondary);font-size:.92rem;">{{ n.message }}</p>
+                {% if n.link_url %}
+                  <a class="btn btn-secondary btn-sm" href="{{ n.link_url }}">Open Record</a>
+                {% endif %}
+              </div>
+              {% if not n.is_read %}
+                <form method="post" action="{{ url_for('customer.mark_notification_read', notif_id=n.id) }}" data-mark-read-form>
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-ghost btn-sm">Mark read</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No notifications">
+        <h3>No notifications here</h3>
+        <p class="page-sub">When a purchase approaches its return deadline, an alert will appear here.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/notifications.js') }}"></script>
+{% endblock %}

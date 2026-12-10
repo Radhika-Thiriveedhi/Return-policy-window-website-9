@@ -1,0 +1,94 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}My Purchases — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('purchases') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>My Purchases</h1>
+        <p class="page-sub">Search receipts, filter by deadline state, and inspect locked seller snapshots.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('customer.add_purchase') }}">+ Add Purchase</a>
+    </div>
+
+    <form method="get" class="filter-bar">
+      <div class="pill-tabs">
+        {% set tabs = [('all','All'),('eligible','Eligible'),('expiring_soon','Expiring soon'),('action_needed','Needs proof/check'),('return_submitted','Return filed'),('expired','Expired'),('non_returnable','Final sale')] %}
+        {% for key, label in tabs %}
+          <a class="pill-tab {{ 'active' if status_filter == key }}"
+             href="{{ url_for('customer.my_purchases', status=key, q=search_q, sort=sort_by) }}">{{ label }}</a>
+        {% endfor %}
+      </div>
+      <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search product, seller, order #" style="width:220px;">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <select name="sort" style="width:165px;">
+          <option value="deadline" {{ 'selected' if sort_by == 'deadline' }}>Sort: Nearest deadline</option>
+          <option value="recent" {{ 'selected' if sort_by == 'recent' }}>Sort: Purchase date</option>
+          <option value="amount" {{ 'selected' if sort_by == 'amount' }}>Sort: Highest amount</option>
+        </select>
+        <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+      </div>
+    </form>
+
+    {% if items %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product &amp; Ref</th>
+              <th>Seller</th>
+              <th>Purchased</th>
+              <th>Locked Policy</th>
+              <th>Cutoff Date</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in items %}
+              {% set p = entry.purchase %}
+              {% set r = entry.report %}
+              <tr>
+                <td>
+                  <strong><a href="{{ url_for('customer.purchase_details', purchase_id=p.id) }}">{{ p.product.product_name }}</a></strong>
+                  <div class="mono field-hint">{{ p.reference_code }}{% if p.order_number %} · #{{ p.order_number }}{% endif %}</div>
+                </td>
+                <td>{{ p.shop.shop_name }}</td>
+                <td>{{ format_short_date(p.purchase_date) }}</td>
+                <td>{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</td>
+                <td>
+                  <strong>{{ format_short_date(r.deadline.deadline_date) }}</strong>
+                  <div class="field-hint">{{ r.deadline.countdown_label }}</div>
+                </td>
+                <td>{{ format_money(p.total_amount, p.currency) }}</td>
+                <td>{{ status_badge(r.overall_status, r.overall_label) }}</td>
+                <td>
+                  <div style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                    <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.purchase_details', purchase_id=p.id) }}">View</a>
+                    {% if r.is_eligible %}
+                      <a class="btn btn-primary btn-sm" href="{{ url_for('returns.request_return', purchase_id=p.id) }}">Return</a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No matching purchases">
+        <h3>No purchases match this filter</h3>
+        <p class="page-sub" style="margin-bottom:1rem;">Clear your search or log a new purchase receipt.</p>
+        <a class="btn btn-secondary" href="{{ url_for('customer.my_purchases') }}">Show All Purchases</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

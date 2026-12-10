@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}ReturnWindow — Never Miss a Seller Return Deadline{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="hero-eyebrow">Purchase &amp; Return Ledger</span>
+      <h1 class="hero-title">Every seller sets a different return clock. Track yours in one ledger.</h1>
+      <p class="hero-lead">
+        Store receipts, product condition notes, and locked seller return policies at checkout.
+        ReturnWindow calculates exact calendar or business-day cutoffs across timezones before the window closes.
+      </p>
+
+      <div class="hero-cta-row">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'customer' %}
+            <a class="btn btn-primary" href="{{ url_for('customer.dashboard') }}">Open My Tracker</a>
+            <a class="btn btn-secondary" href="{{ url_for('customer.add_purchase') }}">Register a Purchase</a>
+          {% elif current_user.role == 'shop_owner' %}
+            <a class="btn btn-primary" href="{{ url_for('shop.dashboard') }}">Open Shop Console</a>
+          {% else %}
+            <a class="btn btn-primary" href="{{ url_for('admin.dashboard') }}">Open Admin Console</a>
+          {% endif %}
+        {% else %}
+          <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Start Tracking Purchases</a>
+          <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Sign in (Demo Accounts Included)</a>
+        {% endif %}
+      </div>
+
+      <div class="example-strip">
+        <div class="example-mini">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;">
+            <strong>Wireless Headphones</strong>
+            <span class="badge badge-eligible">Eligible</span>
+          </div>
+          <div class="field-hint">SoundCraft · 7-day window</div>
+          <div class="mono" style="margin-top:.35rem;font-size:.82rem;">Locked 7 calendar days</div>
+        </div>
+        <div class="example-mini" style="border-color:var(--accent-border);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;">
+            <strong>Running Shoes</strong>
+            <span class="badge badge-expiring_soon">Expiring soon</span>
+          </div>
+          <div class="field-hint">StrideGear · 10-day window</div>
+          <div class="mono" style="margin-top:.35rem;font-size:.82rem;">Alert sent 3 days prior</div>
+        </div>
+        <div class="example-mini">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.35rem;">
+            <strong>Canvas Backpack</strong>
+            <span class="badge badge-expired">Expired</span>
+          </div>
+          <div class="field-hint">Oak &amp; Pack · 15-day window</div>
+          <div class="mono" style="margin-top:.35rem;font-size:.82rem;">Archived in return history</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="calculator">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+        <h2 style="margin:0;font-size:1.35rem;">Quick Deadline Checker</h2>
+        <span class="badge badge-neutral">Live calculator</span>
+      </div>
+      <p class="field-hint" style="margin-top:0;margin-bottom:1rem;">
+        Test calendar vs. business-day policies and timezone cutoffs instantly.
+      </p>
+      <form id="deadline-simulator-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sim-date">Purchase date</label>
+            <input id="sim-date" type="date" name="purchase_date" value="{{ today_iso }}">
+          </div>
+          <div class="form-group">
+            <label for="sim-days">Return period (days)</label>
+            <input id="sim-days" type="number" name="return_days" min="0" max="365" value="10">
+          </div>
+          <div class="form-group">
+            <label for="sim-type">Counting method</label>
+            <select id="sim-type" name="day_type">
+              <option value="calendar">Calendar days</option>
+              <option value="business">Business days (Mon–Fri)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sim-tz">Seller timezone</label>
+            <select id="sim-tz" name="timezone">
+              {% for tz_val, tz_label in timezones %}
+                <option value="{{ tz_val }}">{{ tz_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <label class="check-row" style="margin-top:.25rem;">
+          <input type="checkbox" name="inclusive_deadline" checked>
+          <span>Inclusive cutoff (valid until 23:59 on deadline date)</span>
+        </label>
+      </form>
+
+      <div class="simulator-result" id="simulator-result">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+          <div>
+            <span class="tracker-metric-label">Calculated deadline</span>
+            <strong id="sim-deadline-date" class="mono" style="font-size:1.25rem;">—</strong>
+          </div>
+          <span id="sim-status-badge" class="badge badge-eligible">Eligible</span>
+        </div>
+        <div style="margin-top:.55rem;font-weight:600;" id="sim-countdown-label">Calculating...</div>
+        <div class="field-hint" id="sim-cutoff-detail"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" id="roles">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Built for all three sides of retail returns</h2>
+        <p class="page-sub">Each account role opens a focused workspace with clear rules and zero clutter.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <article class="card">
+        <span class="badge badge-eligible" style="margin-bottom:.75rem;">Customer Workspace</span>
+        <h3>Track receipts &amp; protect windows</h3>
+        <p class="page-sub">
+          Log items from partner shops or any external seller, attach invoices and unboxing photos,
+          and verify 5-point eligibility before filing a return claim or downloading a PDF packet.
+        </p>
+      </article>
+      <article class="card">
+        <span class="badge badge-expiring_soon" style="margin-bottom:.75rem;">Shop Owner Console</span>
+        <h3>Publish clear terms, review claims</h3>
+        <p class="page-sub">
+          Set store-wide or product-specific return periods (calendar or business days), define condition
+          requirements, and review incoming customer claims against their exact checkout policy snapshot.
+        </p>
+      </article>
+      <article class="card">
+        <span class="badge badge-neutral" style="margin-bottom:.75rem;">Administrator Audit</span>
+        <h3>Platform governance &amp; reporting</h3>
+        <p class="page-sub">
+          Verify sellers, monitor return-policy compliance across shops, inspect purchase records,
+          and export CSV reports of eligibility rates and return reasons.
+        </p>
+      </article>
+    </div>
+  </div>
+</section>
+
+{% if verified_shops %}
+<section class="section-block">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Verified Seller Directory</h2>
+        <p class="page-sub">Every purchase registered from these stores locks in their active return terms automatically.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      {% for shop in verified_shops %}
+        {% set pol = shop.default_policy %}
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;">
+            <div>
+              <h3 style="margin-bottom:.15rem;">{{ shop.shop_name }}</h3>
+              <div class="field-hint">{{ shop.category }} · {{ shop.default_timezone }}</div>
+            </div>
+            {% if pol %}
+              <span class="badge badge-eligible">{{ pol.return_days }} {{ pol.day_type }}d</span>
+            {% endif %}
+          </div>
+          {% if pol %}
+            <p style="margin:.75rem 0 0;font-size:.9rem;color:var(--text-secondary);">
+              <strong>{{ pol.title }}:</strong> {{ pol.conditions }}
+            </p>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/deadline.js') }}"></script>
+{% endblock %}

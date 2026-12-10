@@ -1,0 +1,86 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Shop Dashboard — {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('dashboard') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>{{ shop.shop_name }}</h1>
+        <p class="page-sub">{{ shop.category }} · Timezone {{ shop.default_timezone }} · {{ 'Verified Seller' if shop.is_verified else 'Pending Verification' }}</p>
+      </div>
+      <div style="display:flex;gap:.55rem;">
+        <a class="btn btn-secondary" href="{{ url_for('shop.add_product') }}">+ Add Product</a>
+        <a class="btn btn-primary" href="{{ url_for('shop.add_policy') }}">+ New Policy</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Active Products</div>
+        <div class="kpi-value">{{ products_count }}</div>
+        <div class="kpi-meta">Listed in catalog</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Policies</div>
+        <div class="kpi-value">{{ policies_count }}</div>
+        <div class="kpi-meta">Store-wide &amp; item overrides</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Open Return Claims</div>
+        <div class="kpi-value">{{ open_requests|length }}</div>
+        <div class="kpi-meta">{{ all_requests_count }} total claims received</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tracked Purchases</div>
+        <div class="kpi-value">{{ purchases_count }}</div>
+        <div class="kpi-meta">{{ approved_count }} claims approved/refunded</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+        <h2 style="font-size:1.25rem;margin:0;">Pending Return Queue</h2>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('shop.return_requests') }}">View All Claims &rarr;</a>
+      </div>
+
+      {% if open_requests %}
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket</th>
+                <th>Customer &amp; Product</th>
+                <th>Reason</th>
+                <th>Locked Snapshot</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for req in open_requests %}
+                <tr>
+                  <td class="mono"><strong>{{ req.ticket_code }}</strong></td>
+                  <td>
+                    <strong>{{ req.purchase.product.product_name }}</strong>
+                    <div class="field-hint">{{ req.customer.name }} · {{ req.customer.email }}</div>
+                  </td>
+                  <td>{{ req.reason_label }}</td>
+                  <td>{{ req.purchase.snapshot_return_days }} {{ req.purchase.snapshot_day_type }}d</td>
+                  <td>{{ status_badge(req.status, req.status.replace('_', ' ').title()) }}</td>
+                  <td><a class="btn btn-primary btn-sm" href="{{ url_for('shop.return_requests') }}">Review</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="page-sub">No open return requests awaiting review right now.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

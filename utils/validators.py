@@ -1,0 +1,66 @@
+"""Input and upload validation helpers."""
+
+from __future__ import annotations
+
+import re
+from datetime import date, datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def is_valid_email(value: str | None) -> bool:
+    if not value:
+        return False
+    return bool(EMAIL_REGEX.match(value.strip()))
+
+
+def validate_password_strength(password: str | None) -> tuple[bool, str]:
+    """Ensure passwords meet practical baseline security requirements."""
+    if not password or len(password) < 8:
+        return False, "Password must be at least 8 characters long."
+    if not any(ch.isalpha() for ch in password) or not any(ch.isdigit() for ch in password):
+        return False, "Password must include at least one letter and one number."
+    return True, ""
+
+
+def parse_iso_date(raw_value: str | None) -> date | None:
+    if not raw_value:
+        return None
+    try:
+        return datetime.strptime(raw_value.strip(), "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def parse_positive_int(raw_value: str | int | None, default: int | None = None) -> int | None:
+    try:
+        val = int(str(raw_value).strip())
+        return val if val >= 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def parse_non_negative_float(raw_value: str | float | None, default: float | None = None) -> float | None:
+    try:
+        val = float(str(raw_value).strip())
+        return val if val >= 0 else default
+    except (TypeError, ValueError):
+        return default
+
+
+def is_valid_timezone(tz_name: str | None) -> bool:
+    if not tz_name:
+        return False
+    try:
+        ZoneInfo(tz_name.strip())
+        return True
+    except (ZoneInfoNotFoundError, ValueError):
+        return False
+
+
+def is_allowed_file(filename: str | None, allowed_extensions: set[str]) -> bool:
+    if not filename or "." not in filename:
+        return False
+    ext = filename.rsplit(".", 1)[1].lower()
+    return ext in allowed_extensions

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Create Account — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container auth-shell">
+  <div class="auth-panel">
+    <h1 style="margin-bottom:.3rem;">Create your ReturnWindow account</h1>
+    <p class="page-sub" style="margin-bottom:1.35rem;">
+      Choose whether you are tracking personal purchases or publishing return policies for your shop.
+    </p>
+
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="role-toggle-grid">
+        <label class="role-option">
+          <input type="radio" name="role" value="customer" {{ 'checked' if form_data.get('role', 'customer') == 'customer' }}>
+          <strong>Customer</strong>
+          <span class="field-hint">Track purchases, deadlines, and return claims</span>
+        </label>
+        <label class="role-option">
+          <input type="radio" name="role" value="shop_owner" {{ 'checked' if form_data.get('role') == 'shop_owner' }}>
+          <strong>Shop Owner</strong>
+          <span class="field-hint">Publish store policies and review return requests</span>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="reg-name">Full name</label>
+          <input id="reg-name" type="text" name="name" value="{{ form_data.get('name', '') }}" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email address</label>
+          <input id="reg-email" type="email" name="email" value="{{ form_data.get('email', '') }}" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" name="password" required minlength="8">
+          <span class="field-hint">At least 8 chars with 1 letter and 1 number.</span>
+        </div>
+        <div class="form-group">
+          <label for="reg-confirm">Confirm password</label>
+          <input id="reg-confirm" type="password" name="confirm_password" required>
+        </div>
+        <div class="form-group full">
+          <label for="reg-tz">Default timezone</label>
+          <select id="reg-tz" name="timezone">
+            {% for tz_val, tz_label in timezones %}
+              <option value="{{ tz_val }}" {{ 'selected' if form_data.get('timezone', 'Asia/Kolkata') == tz_val }}>{{ tz_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="shop-owner-fields" style="display:none;padding:1rem;border-radius:var(--radius-sm);background:var(--bg-inset);border:1px solid var(--border-light);margin-bottom:1rem;">
+        <h3 style="font-size:1.05rem;margin-bottom:.65rem;">Initial Storefront Details</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="shop-name">Shop / Brand name</label>
+            <input id="shop-name" type="text" name="shop_name" value="{{ form_data.get('shop_name', '') }}">
+          </div>
+          <div class="form-group">
+            <label for="shop-category">Primary category</label>
+            <select id="shop-category" name="shop_category">
+              {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if form_data.get('shop_category') == cat }}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group full" style="margin-bottom:0;">
+            <label for="shop-contact">Support contact (email or phone)</label>
+            <input id="shop-contact" type="text" name="shop_contact" value="{{ form_data.get('shop_contact', '') }}" placeholder="returns@yourstore.com · +1 555 0120">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create account</button>
+    </form>
+
+    <p style="margin-top:1rem;font-size:.9rem;color:var(--text-secondary);">
+      Already registered? <a href="{{ url_for('auth.login') }}"><strong>Sign in here</strong></a>
+    </p>
+  </div>
+
+  <div class="auth-aside">
+    <h2 style="font-size:1.35rem;margin-bottom:.5rem;">Why ReturnWindow locks policy snapshots</h2>
+    <p class="page-sub" style="margin-bottom:1rem;">
+      When a seller changes their return policy from 15 days to 7 days next month, your older receipts
+      keep the original 15-day guarantee that applied on your purchase date.
+    </p>
+    <div class="audit-list">
+      <div class="audit-row">
+        <span class="audit-icon pass">1</span>
+        <div>
+          <strong>Exact deadline dates</strong>
+          <div class="field-hint">Handles calendar days, weekday-only business days, and seller timezones.</div>
+        </div>
+      </div>
+      <div class="audit-row">
+        <span class="audit-icon pass">2</span>
+        <div>
+          <strong>Proof &amp; photo vault</strong>
+          <div class="field-hint">Store PDF invoices, product photos, and condition checklists in one record.</div>
+        </div>
+      </div>
+      <div class="audit-row">
+        <span class="audit-icon pass">3</span>
+        <div>
+          <strong>Downloadable eligibility packet</strong>
+          <div class="field-hint">Generate a clean PDF summary whenever you need to file a seller claim.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

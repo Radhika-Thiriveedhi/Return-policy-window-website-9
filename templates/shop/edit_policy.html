@@ -1,0 +1,106 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Edit Policy — {{ policy.title }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('policies') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Edit Return Policy (v{{ policy.version }})</h1>
+        <p class="page-sub">Updating this policy creates version {{ policy.version + 1 }} for future orders only. Earlier customer snapshots remain protected.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('shop.policies') }}">&larr; Back to Policies</a>
+    </div>
+
+    <div class="card">
+      <div id="policy-live-summary" class="alert alert-info" style="margin-bottom:1.1rem;"></div>
+
+      <form method="post" action="{{ url_for('shop.edit_policy', policy_id=policy.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="pol-title">Policy Title</label>
+            <input id="pol-title" type="text" name="title" value="{{ policy.title }}" required>
+          </div>
+          <div class="form-group">
+            <label for="refund-type-select">Refund / Resolution Type</label>
+            <select id="refund-type-select" name="refund_type">
+              {% for val, lbl in refund_types %}
+                <option value="{{ val }}" {{ 'selected' if policy.refund_type == val }}>{{ lbl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="return-days-input">Return Period (days)</label>
+            <input id="return-days-input" type="number" min="0" max="365" name="return_days" value="{{ policy.return_days }}" required>
+          </div>
+          <div class="form-group">
+            <label for="day-type-select">Day Counting Rule</label>
+            <select id="day-type-select" name="day_type">
+              {% for val, lbl in day_types %}
+                <option value="{{ val }}" {{ 'selected' if policy.day_type == val }}>{{ lbl }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pol-tz">Policy Timezone</label>
+            <select id="pol-tz" name="timezone">
+              {% for tz_val, tz_label in timezones %}
+                <option value="{{ tz_val }}" {{ 'selected' if policy.timezone == tz_val }}>{{ tz_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pol-fee">Restocking Fee (%)</label>
+            <input id="pol-fee" type="number" step="0.5" min="0" max="100" name="restocking_fee_pct" value="{{ policy.restocking_fee_pct }}">
+          </div>
+          <div class="form-group">
+            <label for="pol-prod">Specific Product Override</label>
+            <select id="pol-prod" name="product_id">
+              <option value="">Store-wide / Category policy</option>
+              {% for prod in products %}
+                <option value="{{ prod.id }}" {{ 'selected' if policy.product_id == prod.id }}>{{ prod.product_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pol-cat">Category Scope</label>
+            <select id="pol-cat" name="category_scope">
+              <option value="">All categories</option>
+              {% for cat in categories %}
+                <option value="{{ cat }}" {{ 'selected' if policy.category_scope == cat }}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="pol-cond">Return Conditions</label>
+            <textarea id="pol-cond" name="conditions">{{ policy.conditions }}</textarea>
+          </div>
+          <div class="form-group full">
+            <span class="field-label">Policy Settings</span>
+            <div class="check-list">
+              <label class="check-row"><input id="inclusive-checkbox" type="checkbox" name="inclusive_deadline" {{ 'checked' if policy.inclusive_deadline }}><span>Inclusive deadline</span></label>
+              <label class="check-row"><input type="checkbox" name="requires_receipt" {{ 'checked' if policy.requires_receipt }}><span>Require receipt / invoice</span></label>
+              <label class="check-row"><input type="checkbox" name="requires_original_packaging" {{ 'checked' if policy.requires_original_packaging }}><span>Require original packaging</span></label>
+              <label class="check-row"><input type="checkbox" name="requires_unused" {{ 'checked' if policy.requires_unused }}><span>Require unused item</span></label>
+              <label class="check-row"><input type="checkbox" name="is_default" {{ 'checked' if policy.is_default }}><span>Store-wide default policy</span></label>
+              <label class="check-row"><input type="checkbox" name="is_active" {{ 'checked' if policy.is_active }}><span>Policy active for new purchases</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('shop.policies') }}">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save Policy Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/policy.js') }}"></script>
+{% endblock %}

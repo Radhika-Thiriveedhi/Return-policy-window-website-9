@@ -1,0 +1,205 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Customer Dashboard — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('dashboard') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Purchase &amp; Return Tracker</h1>
+        <p class="page-sub">Every receipt carries its own locked return policy and cutoff clock.</p>
+      </div>
+      <div style="display:flex;gap:.6rem;">
+        <a class="btn btn-secondary" href="{{ url_for('customer.return_eligibility') }}">Eligibility Audit</a>
+        <a class="btn btn-primary" href="{{ url_for('customer.add_purchase') }}">+ Register Purchase</a>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Eligible Items</div>
+        <div class="kpi-value">{{ counts.eligible + counts.expiring_soon }}</div>
+        <div class="kpi-meta">{{ counts.expiring_soon }} expiring within {{ current_user.alert_lead_days }}d</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Protected Value</div>
+        <div class="kpi-value">{{ format_money(counts.protected_value) }}</div>
+        <div class="kpi-meta">Still inside active windows</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Returns</div>
+        <div class="kpi-value">{{ counts.return_submitted }}</div>
+        <div class="kpi-meta">Submitted to sellers</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Closed / Expired</div>
+        <div class="kpi-value">{{ counts.expired + counts.non_returnable }}</div>
+        <div class="kpi-meta">{{ counts.total }} total logged</div>
+      </div>
+    </div>
+
+    {% if urgent_items %}
+      <section class="card" style="border-color:var(--accent-border);background:linear-gradient(180deg,#fffaf8 0%,#ffffff 60%);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem;">
+          <div>
+            <h2 style="font-size:1.22rem;margin-bottom:.15rem;">Windows Closing Soon</h2>
+            <p class="page-sub">Submit a return claim or inspect packaging before these cutoffs pass.</p>
+          </div>
+          <span class="badge badge-expiring_soon">{{ urgent_items|length }} urgent</span>
+        </div>
+        <div class="tracker-grid">
+          {% for entry in urgent_items %}
+            {% set p = entry.purchase %}
+            {% set r = entry.report %}
+            <article class="tracker-card urgent">
+              <div class="tracker-card-top">
+                <div>
+                  <h3>{{ p.product.product_name }}</h3>
+                  <div class="tracker-meta">{{ p.shop.shop_name }} · Purchased {{ format_short_date(p.purchase_date) }}</div>
+                </div>
+                {{ status_badge(r.overall_status, r.overall_label) }}
+              </div>
+              <div class="tracker-metrics">
+                <div>
+                  <span class="tracker-metric-label">Return period</span>
+                  <span class="tracker-metric-value">{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</span>
+                </div>
+                <div>
+                  <span class="tracker-metric-label">Return deadline</span>
+                  <span class="tracker-metric-value">{{ format_short_date(r.deadline.deadline_date) }}</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+                <strong style="color:var(--accent);font-size:.9rem;">{{ r.deadline.countdown_label }}</strong>
+                <div style="display:flex;gap:.45rem;">
+                  <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.purchase_details', purchase_id=p.id) }}">Inspect</a>
+                  {% if r.is_eligible %}
+                    <a class="btn btn-accent btn-sm" href="{{ url_for('returns.request_return', purchase_id=p.id) }}">Return</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section>
+      <div class="section-head" style="margin-bottom:.85rem;">
+        <div>
+          <h2 style="font-size:1.25rem;margin-bottom:.1rem;">All Tracked Purchases</h2>
+          <p class="page-sub">Sorted by upcoming cutoff dates first.</p>
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('customer.my_purchases') }}">Filter &amp; Search All &rarr;</a>
+      </div>
+
+      {% if items %}
+        <div class="tracker-grid">
+          {% for entry in items %}
+            {% set p = entry.purchase %}
+            {% set r = entry.report %}
+            <article class="tracker-card {{ 'urgent' if r.overall_status == 'expiring_soon' }}">
+              <div class="tracker-card-top">
+                <div>
+                  <h3><a href="{{ url_for('customer.purchase_details', purchase_id=p.id) }}">{{ p.product.product_name }}</a></h3>
+                  <div class="tracker-meta">{{ p.shop.shop_name }} · Purchased {{ format_short_date(p.purchase_date) }}</div>
+                </div>
+                {{ status_badge(r.overall_status, r.overall_label) }}
+              </div>
+
+              <div class="tracker-metrics">
+                <div>
+                  <span class="tracker-metric-label">Return period</span>
+                  <span class="tracker-metric-value">{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</span>
+                </div>
+                <div>
+                  <span class="tracker-metric-label">Return deadline</span>
+                  <span class="tracker-metric-value">{{ format_short_date(r.deadline.deadline_date) }}</span>
+                </div>
+                <div>
+                  <span class="tracker-metric-label">Amount</span>
+                  <span class="tracker-metric-value">{{ format_money(p.total_amount, p.currency) }}</span>
+                </div>
+                <div>
+                  <span class="tracker-metric-label">Status note</span>
+                  <span class="tracker-metric-value">{{ r.deadline.countdown_label }}</span>
+                </div>
+              </div>
+
+              {% if p.snapshot_return_days > 0 %}
+                {% set pct = ((r.deadline.days_remaining / p.snapshot_return_days) * 100) if r.deadline.is_within_window else 0 %}
+                <div class="progress-track" title="{{ r.deadline.countdown_label }}">
+                  <div class="progress-fill {{ 'urgent' if r.overall_status == 'expiring_soon' else ('expired' if not r.deadline.is_within_window) }}"
+                       style="width: {{ [100, [8, pct|round|int]|max]|min if r.deadline.is_within_window else 100 }}%;"></div>
+                </div>
+              {% endif %}
+
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+                <span class="mono field-hint">{{ p.reference_code }}</span>
+                <div style="display:flex;gap:.45rem;">
+                  <a class="btn btn-secondary btn-sm" href="{{ url_for('customer.purchase_details', purchase_id=p.id) }}">Details</a>
+                  {% if r.is_eligible %}
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('returns.request_return', purchase_id=p.id) }}">Request Return</a>
+                  {% elif p.active_return_request %}
+                    <a class="btn btn-ghost btn-sm" href="{{ url_for('returns.request_details', request_id=p.active_return_request.id) }}">Ticket</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No purchases yet">
+          <h3>No purchases logged yet</h3>
+          <p class="page-sub" style="margin-bottom:1rem;">Add your first receipt to lock in its return window and deadline reminders.</p>
+          <a class="btn btn-primary" href="{{ url_for('customer.add_purchase') }}">Register First Purchase</a>
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+          <h3 style="margin:0;">Unread Alerts</h3>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('customer.notifications') }}">All Alerts</a>
+        </div>
+        {% if unread_notifs %}
+          <div style="display:flex;flex-direction:column;gap:.65rem;">
+            {% for n in unread_notifs %}
+              <div class="card-subtle">
+                <strong style="font-size:.92rem;">{{ n.title }}</strong>
+                <div class="field-hint">{{ n.message }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-sub">You're all caught up on deadline notifications.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+          <h3 style="margin:0;">Recent Ledger Activity</h3>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('customer.return_history') }}">Full History</a>
+        </div>
+        {% if recent_history %}
+          <div class="timeline">
+            {% for h in recent_history %}
+              <div class="timeline-item">
+                <div style="font-size:.88rem;font-weight:600;">{{ h.action.replace('_', ' ').title() }}</div>
+                <div class="field-hint">{{ h.details }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-sub">Activity entries appear automatically as you log receipts or returns.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

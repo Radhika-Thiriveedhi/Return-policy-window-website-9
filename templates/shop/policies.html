@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Return Policies — {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('policies') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Return Policies</h1>
+        <p class="page-sub">Edits create a new policy version for future orders; past customer purchase snapshots stay protected.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('shop.add_policy') }}">+ Create Policy</a>
+    </div>
+
+    {% if policies %}
+      <div class="grid-2">
+        {% for pol in policies %}
+          <article class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.75rem;margin-bottom:.5rem;">
+              <div>
+                <h3 style="margin:0;">{{ pol.title }}</h3>
+                <div class="field-hint">
+                  v{{ pol.version }} ·
+                  {% if pol.product %}Item: {{ pol.product.product_name }}{% elif pol.category_scope %}Category: {{ pol.category_scope }}{% else %}Store-wide{% endif %}
+                </div>
+              </div>
+              <div style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                {% if pol.is_default %}<span class="badge badge-eligible">Default</span>{% endif %}
+                <span class="badge {{ 'badge-eligible' if pol.is_active else 'badge-neutral' }}">{{ 'Active' if pol.is_active else 'Inactive' }}</span>
+              </div>
+            </div>
+
+            <div class="tracker-metrics" style="margin-bottom:.75rem;">
+              <div>
+                <span class="tracker-metric-label">Window</span>
+                <span class="tracker-metric-value">{{ pol.return_days }} {{ pol.day_type }}d</span>
+              </div>
+              <div>
+                <span class="tracker-metric-label">Resolution</span>
+                <span class="tracker-metric-value">{{ pol.refund_type_label }}</span>
+              </div>
+              <div>
+                <span class="tracker-metric-label">Timezone</span>
+                <span class="tracker-metric-value">{{ pol.timezone }}</span>
+              </div>
+              <div>
+                <span class="tracker-metric-label">Restocking fee</span>
+                <span class="tracker-metric-value">{{ pol.restocking_fee_pct }}%</span>
+              </div>
+            </div>
+
+            <p style="font-size:.88rem;color:var(--text-secondary);margin:0 0 .85rem;">{{ pol.conditions }}</p>
+            <a class="btn btn-secondary btn-sm" href="{{ url_for('shop.edit_policy', policy_id=pol.id) }}">Edit Policy</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No policies">
+        <h3>No return policies yet</h3>
+        <a class="btn btn-primary" href="{{ url_for('shop.add_policy') }}">Create Default Policy</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

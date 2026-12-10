@@ -1,0 +1,184 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Register Purchase — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('add_purchase') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Register a Purchase</h1>
+        <p class="page-sub">Capture the seller's active return terms right now so future policy changes won't shorten your window.</p>
+      </div>
+      <a class="btn btn-ghost" href="{{ url_for('customer.my_purchases') }}">&larr; My Purchases</a>
+    </div>
+
+    <div class="card">
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" data-seller-mode="directory">Partner Seller Directory</button>
+        <button type="button" class="mode-btn" data-seller-mode="custom">Other / External Store</button>
+      </div>
+
+      <form method="post" action="{{ url_for('customer.add_purchase') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" id="seller-mode-input" name="seller_mode" value="{{ form_data.get('seller_mode', 'directory') }}">
+
+        <div id="directory-seller-panel">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="shop-select">Seller / Storefront</label>
+              <select id="shop-select" name="shop_id">
+                <option value="">Choose a seller...</option>
+                {% for shop in shops %}
+                  <option value="{{ shop.id }}" {{ 'selected' if form_data.get('shop_id')|string == shop.id|string }}>
+                    {{ shop.shop_name }} ({{ shop.category }}){% if shop.is_verified %} · Verified{% endif %}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="product-select">Product</label>
+              <select id="product-select" name="product_id">
+                <option value="">Select seller first...</option>
+              </select>
+            </div>
+          </div>
+          <div id="policy-snapshot-preview" class="card-subtle" style="margin-bottom:1.1rem;">
+            <span class="field-hint">Select a seller and product above to preview the policy snapshot that will lock onto this purchase.</span>
+          </div>
+        </div>
+
+        <div id="custom-seller-panel" style="display:none;padding:1rem;background:var(--bg-inset);border:1px solid var(--border-light);border-radius:var(--radius-sm);margin-bottom:1.1rem;">
+          <h3 style="font-size:1.08rem;margin-bottom:.75rem;">External Seller &amp; Policy Snapshot</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="custom-seller">Seller / Store Name</label>
+              <input id="custom-seller" type="text" name="custom_seller_name" value="{{ form_data.get('custom_seller_name', '') }}" placeholder="e.g., American Eagle Outfitters">
+            </div>
+            <div class="form-group">
+              <label for="custom-product">Product Name</label>
+              <input id="custom-product" type="text" name="custom_product_name" value="{{ form_data.get('custom_product_name', '') }}" placeholder="e.g., Relaxed Denim Jacket">
+            </div>
+            <div class="form-group">
+              <label for="custom-category">Category</label>
+              <select id="custom-category" name="custom_category">
+                {% for cat in categories %}
+                  <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="custom-days">Return Window (days)</label>
+              <input id="custom-days" type="number" name="custom_return_days" min="0" max="365" value="{{ form_data.get('custom_return_days', '14') }}">
+            </div>
+            <div class="form-group">
+              <label for="custom-day-type">Counting Method</label>
+              <select id="custom-day-type" name="custom_day_type">
+                <option value="calendar">Calendar days</option>
+                <option value="business">Business days (Mon–Fri)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="custom-tz">Seller Timezone</label>
+              <select id="custom-tz" name="custom_timezone">
+                {% for tz_val, tz_label in timezones %}
+                  <option value="{{ tz_val }}" {{ 'selected' if current_user.timezone == tz_val }}>{{ tz_label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="custom-refund">Refund Method</label>
+              <select id="custom-refund" name="custom_refund_type">
+                <option value="original_payment">Original payment method</option>
+                <option value="store_credit">Store credit</option>
+                <option value="exchange_only">Exchange only</option>
+                <option value="non_returnable">Non-returnable (final sale)</option>
+              </select>
+            </div>
+            <div class="form-group" style="justify-content:center;">
+              <label class="check-row" style="margin-top:1.4rem;">
+                <input type="checkbox" name="custom_inclusive_deadline" checked>
+                <span>Inclusive deadline (until 23:59)</span>
+              </label>
+            </div>
+            <div class="form-group full" style="margin-bottom:0;">
+              <label for="custom-conditions">Return Conditions</label>
+              <textarea id="custom-conditions" name="custom_conditions" placeholder="e.g., Unwashed with original tags and invoice.">{{ form_data.get('custom_conditions', '') }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1.1rem;margin-bottom:.75rem;">Receipt &amp; Item Details</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="purchase-date-input">Purchase Date</label>
+            <input id="purchase-date-input" type="date" name="purchase_date" value="{{ form_data.get('purchase_date', today_iso) }}" max="{{ today_iso }}" required>
+          </div>
+          <div class="form-group">
+            <label for="order-number">Order / Invoice Number</label>
+            <input id="order-number" type="text" name="order_number" value="{{ form_data.get('order_number', '') }}" placeholder="e.g., ORD-88341">
+          </div>
+          <div class="form-group">
+            <label for="price-input">Unit Price</label>
+            <input id="price-input" type="number" step="0.01" min="0" name="price" value="{{ form_data.get('price', '') }}" required>
+          </div>
+          <div class="form-group">
+            <label for="quantity-input">Quantity &amp; Currency</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+              <input id="quantity-input" type="number" min="1" name="quantity" value="{{ form_data.get('quantity', '1') }}" required>
+              <select name="currency">
+                {% for cur in currencies %}
+                  <option value="{{ cur }}" {{ 'selected' if form_data.get('currency', 'USD') == cur }}>{{ cur }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="item-condition">Current Item Condition</label>
+            <select id="item-condition" name="item_condition">
+              {% for c_val, c_label in conditions %}
+                <option value="{{ c_val }}" {{ 'selected' if form_data.get('item_condition', 'tags_attached') == c_val }}>{{ c_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <span class="field-label">Packaging &amp; Inspection Checklist</span>
+            <div class="check-list" style="margin-top:.2rem;">
+              <label class="check-row"><input type="checkbox" name="has_original_packaging" checked><span>Original packaging / box intact</span></label>
+              <label class="check-row"><input type="checkbox" name="tags_intact" checked><span>Original price/security tags attached</span></label>
+              <label class="check-row"><input type="checkbox" name="is_damaged_or_defective"><span>Arrived damaged or defective</span></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="invoice-file">Invoice / Receipt (PDF or Image)</label>
+            <div class="upload-box">
+              <input id="invoice-file" type="file" name="invoice_file" accept=".pdf,.png,.jpg,.jpeg,.webp">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="product-photo">Product Photograph (optional)</label>
+            <div class="upload-box">
+              <input id="product-photo" type="file" name="product_photo" accept=".png,.jpg,.jpeg,.webp">
+            </div>
+          </div>
+          <div class="form-group full">
+            <label for="notes">Personal Notes</label>
+            <textarea id="notes" name="notes" placeholder="Color/size ordered, serial number, or gift receipt note...">{{ form_data.get('notes', '') }}</textarea>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn btn-ghost" href="{{ url_for('customer.dashboard') }}">Cancel</a>
+          <button type="submit" class="btn btn-primary">Save &amp; Lock Return Policy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/purchase.js') }}"></script>
+{% endblock %}

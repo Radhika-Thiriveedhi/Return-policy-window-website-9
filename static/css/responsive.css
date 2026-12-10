@@ -1,0 +1,99 @@
+/* Responsive Breakpoints */
+
+@media (max-width: 1040px) {
+  .hero-grid,
+  .auth-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tracker-grid,
+  .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar-rail {
+    position: static;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .menu-toggle {
+    display: inline-flex;
+  }
+
+  .top-nav {
+    display: none;
+    width: 100%;
+    padding-bottom: 0.8rem;
+  }
+
+  .top-nav.open {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .header-inner {
+    flex-wrap: wrap;
+    padding: 0.65rem 0;
+  }
+
+  .example-strip,
+  .tracker-grid,
+  .grid-3,
+  .grid-2,
+  .form-grid,
+  .stepper {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-panel,
+  .auth-aside,
+  .card {
+    padding: 1.1rem;
+  }
+}
+
+@media print {
+  .site-header,
+  .sidebar-rail,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .workspace-shell {
+    grid-template-columns: 1fr;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .card {
+    box-shadow: none;
+  }
+}

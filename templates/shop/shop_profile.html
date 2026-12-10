@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Shop Profile — {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('shop_profile') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Storefront Profile &amp; Return Address</h1>
+        <p class="page-sub">Displayed to customers registering purchases and mailing authorized returns.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('shop.shop_profile') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sp-name">Shop / Brand Name</label>
+            <input id="sp-name" type="text" name="shop_name" value="{{ shop.shop_name }}" required>
+          </div>
+          <div class="form-group">
+            <label for="sp-cat">Primary Category</label>
+            <select id="sp-cat" name="category">
+              {% for c in categories %}
+                <option value="{{ c }}" {{ 'selected' if shop.category == c }}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sp-contact">Public Contact Summary</label>
+            <input id="sp-contact" type="text" name="contact" value="{{ shop.contact }}" required>
+          </div>
+          <div class="form-group">
+            <label for="sp-tz">Default Policy Timezone</label>
+            <select id="sp-tz" name="default_timezone">
+              {% for tz_val, tz_label in timezones %}
+                <option value="{{ tz_val }}" {{ 'selected' if shop.default_timezone == tz_val }}>{{ tz_label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sp-email">Support Email</label>
+            <input id="sp-email" type="email" name="support_email" value="{{ shop.support_email or '' }}">
+          </div>
+          <div class="form-group">
+            <label for="sp-phone">Support Phone</label>
+            <input id="sp-phone" type="text" name="support_phone" value="{{ shop.support_phone or '' }}">
+          </div>
+          <div class="form-group full">
+            <label for="sp-web">Store Website URL</label>
+            <input id="sp-web" type="url" name="website_url" value="{{ shop.website_url or '' }}">
+          </div>
+          <div class="form-group full">
+            <label for="sp-addr">Warehouse / Return Mailing Address</label>
+            <textarea id="sp-addr" name="return_address">{{ shop.return_address or '' }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Store Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

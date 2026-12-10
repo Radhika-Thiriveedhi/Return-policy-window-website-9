@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Catalog Products — {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('products') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Catalog Products</h1>
+        <p class="page-sub">Manage products customers can select when registering receipts from {{ shop.shop_name }}.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('shop.add_product') }}">+ Add Product</a>
+    </div>
+
+    {% if products %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for prod in products %}
+              <tr>
+                <td>
+                  <strong>{{ prod.product_name }}</strong>
+                  {% if prod.description %}<div class="field-hint">{{ prod.description }}</div>{% endif %}
+                </td>
+                <td class="mono">{{ prod.sku or '—' }}</td>
+                <td>{{ prod.category }}</td>
+                <td>{{ format_money(prod.unit_price) }}</td>
+                <td>
+                  <span class="badge {{ 'badge-eligible' if prod.is_active else 'badge-neutral' }}">
+                    {{ 'Active' if prod.is_active else 'Archived' }}
+                  </span>
+                </td>
+                <td>
+                  <form method="post" action="{{ url_for('shop.toggle_product', product_id=prod.id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">{{ 'Archive' if prod.is_active else 'Activate' }}</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No products">
+        <h3>No products listed yet</h3>
+        <a class="btn btn-primary" href="{{ url_for('shop.add_product') }}">Add First Product</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% macro status_badge(status, label) -%}
+  <span class="badge badge-{{ status }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro sidebar_rail(active_key) -%}
+  <aside class="sidebar-rail no-print">
+    <div class="sidebar-role-badge">
+      <span class="sidebar-role-label">{{ current_user.role.replace('_', ' ') }}</span>
+      <strong>{{ current_user.name }}</strong>
+      <span class="field-hint">{{ current_user.email }}</span>
+    </div>
+    <nav class="sidebar-nav" aria-label="Workspace navigation">
+      {% if current_user.role == 'customer' %}
+        <a class="sidebar-link {{ 'active' if active_key == 'dashboard' }}" href="{{ url_for('customer.dashboard') }}">Overview</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'purchases' }}" href="{{ url_for('customer.my_purchases') }}">My Purchases</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'add_purchase' }}" href="{{ url_for('customer.add_purchase') }}">Add Purchase</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'eligibility' }}" href="{{ url_for('customer.return_eligibility') }}">Eligibility Audit</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'returns' }}" href="{{ url_for('returns.return_status') }}">Return Requests</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'history' }}" href="{{ url_for('customer.return_history') }}">Return History</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'notifications' }}" href="{{ url_for('customer.notifications') }}">
+          <span>Notifications</span>
+          {% if unread_notifications %}
+            <span class="badge badge-expiring_soon">{{ unread_notifications }}</span>
+          {% endif %}
+        </a>
+        <a class="sidebar-link {{ 'active' if active_key == 'profile' }}" href="{{ url_for('customer.profile') }}">Preferences</a>
+      {% elif current_user.role == 'shop_owner' %}
+        <a class="sidebar-link {{ 'active' if active_key == 'dashboard' }}" href="{{ url_for('shop.dashboard') }}">Store Overview</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'requests' }}" href="{{ url_for('shop.return_requests') }}">Return Queue</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'policies' }}" href="{{ url_for('shop.policies') }}">Return Policies</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'add_policy' }}" href="{{ url_for('shop.add_policy') }}">New Policy</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'products' }}" href="{{ url_for('shop.products') }}">Catalog Products</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'shop_profile' }}" href="{{ url_for('shop.shop_profile') }}">Shop Profile</a>
+      {% elif current_user.role == 'admin' %}
+        <a class="sidebar-link {{ 'active' if active_key == 'dashboard' }}" href="{{ url_for('admin.dashboard') }}">Platform Summary</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'users' }}" href="{{ url_for('admin.users') }}">Users</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'shops' }}" href="{{ url_for('admin.shops') }}">Sellers &amp; Shops</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'policies' }}" href="{{ url_for('admin.policies') }}">Policy Registry</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'purchases' }}" href="{{ url_for('admin.purchases') }}">Purchase Ledger</a>
+        <a class="sidebar-link {{ 'active' if active_key == 'reports' }}" href="{{ url_for('admin.reports') }}">Reports &amp; CSV</a>
+      {% endif %}
+    </nav>
+  </aside>
+{%- endmacro %}

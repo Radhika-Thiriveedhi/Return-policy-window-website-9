@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Manage Shops — Admin | ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('shops') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Sellers &amp; Shops</h1>
+        <p class="page-sub">Verify official storefronts, review external customer-logged sellers, and manage listing access.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Storefront</th>
+            <th>Owner</th>
+            <th>Category &amp; TZ</th>
+            <th>Policies</th>
+            <th>Verification</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in shops %}
+            <tr>
+              <td>
+                <strong>{{ s.shop_name }}</strong>
+                <div class="field-hint">{{ s.contact }}</div>
+              </td>
+              <td>{{ s.owner.name if s.owner else 'External directory' }}</td>
+              <td>{{ s.category }}<div class="mono field-hint">{{ s.default_timezone }}</div></td>
+              <td>{{ s.active_policies|length }} active</td>
+              <td>
+                <span class="badge {{ 'badge-eligible' if s.is_verified else 'badge-expiring_soon' }}">
+                  {{ 'Verified' if s.is_verified else 'Unverified' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge {{ 'badge-eligible' if s.is_active else 'badge-expired' }}">
+                  {{ 'Active' if s.is_active else 'Inactive' }}
+                </span>
+              </td>
+              <td>
+                <div style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                  <form method="post" action="{{ url_for('admin.toggle_shop_verified', shop_id=s.id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">{{ 'Unverify' if s.is_verified else 'Verify' }}</button>
+                  </form>
+                  <form method="post" action="{{ url_for('admin.toggle_shop_active', shop_id=s.id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-ghost btn-sm">{{ 'Disable' if s.is_active else 'Enable' }}</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

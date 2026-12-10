@@ -1,0 +1,101 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Platform Reports — Admin | ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('reports') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Analytics &amp; Return Reports</h1>
+        <p class="page-sub">Window eligibility breakdown, common return drivers, and seller approval metrics.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('admin.export_csv') }}">Download CSV Report</a>
+    </div>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Tracked Spend</div>
+        <div class="kpi-value">{{ format_money(total_tracked_value) }}</div>
+        <div class="kpi-meta">Across {{ total_purchases }} purchases</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Eligible Return Value</div>
+        <div class="kpi-value">{{ format_money(eligible_value) }}</div>
+        <div class="kpi-meta">Currently inside active windows</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Return Claims</div>
+        <div class="kpi-value">{{ total_requests }}</div>
+        <div class="kpi-meta">Logged across all storefronts</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h3 style="margin-bottom:.85rem;">Purchase Eligibility Distribution</h3>
+        {% if status_counts %}
+          {% for st, cnt in status_counts.items() %}
+            {% set pct = ((cnt / total_purchases) * 100) if total_purchases else 0 %}
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <strong>{{ st.replace('_', ' ').title() }}</strong>
+                <span class="mono">{{ cnt }} ({{ pct|round|int }}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="{{ 'bar-fill-terracotta' if st in ('expiring_soon','expired') else 'bar-fill-forest' }}" style="width:{{ pct|round|int }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="page-sub">No purchase data recorded yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h3 style="margin-bottom:.85rem;">Return Reasons Breakdown</h3>
+        {% if reason_counts %}
+          {% for reason, cnt in reason_counts.items() %}
+            {% set pct = ((cnt / total_requests) * 100) if total_requests else 0 %}
+            <div class="bar-row">
+              <div class="bar-label-line">
+                <strong>{{ reason }}</strong>
+                <span class="mono">{{ cnt }} ({{ pct|round|int }}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill-terracotta" style="width:{{ pct|round|int }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="page-sub">No return claims filed yet.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="card">
+      <h3 style="margin-bottom:.85rem;">Seller Return Activity</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Shop</th><th>Active Policies</th><th>Tracked Purchases</th><th>Claims</th><th>Approval Rate</th></tr>
+          </thead>
+          <tbody>
+            {% for row in shop_rows %}
+              <tr>
+                <td><strong>{{ row.shop.shop_name }}</strong></td>
+                <td>{{ row.policies }}</td>
+                <td>{{ row.purchases }}</td>
+                <td>{{ row.requests }}</td>
+                <td class="mono">{{ row.approval_rate }}%</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

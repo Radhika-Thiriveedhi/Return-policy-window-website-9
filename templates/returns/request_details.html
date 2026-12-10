@@ -1,0 +1,99 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Return Ticket {{ ticket.ticket_code }} — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('returns' if current_user.role == 'customer' else 'requests') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.25rem;">
+          <span class="mono badge badge-neutral">{{ ticket.ticket_code }}</span>
+          {{ status_badge(ticket.status, ticket.status.replace('_', ' ').title()) }}
+        </div>
+        <h1>{{ ticket.purchase.product.product_name }}</h1>
+        <p class="page-sub">Seller: <strong>{{ ticket.shop.shop_name }}</strong> · Filed {{ ticket.created_at.strftime('%b %d, %Y') }}</p>
+      </div>
+      {% if current_user.role == 'customer' and ticket.status in ('pending', 'under_review') %}
+        <form method="post" action="{{ url_for('returns.cancel_request', request_id=ticket.id) }}" onsubmit="return confirm('Cancel this return ticket?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm">Cancel Return Ticket</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.75rem;">Ticket Progress</h3>
+      {% set s = ticket.status %}
+      <div class="stepper">
+        <div class="step-box done">1. Claim Submitted</div>
+        <div class="step-box {{ 'done' if s in ('under_review','approved','refunded') else ('rejected' if s in ('rejected','cancelled')) }}">2. Seller Review</div>
+        <div class="step-box {{ 'done' if s in ('approved','refunded') else ('rejected' if s == 'rejected') }}">3. {{ 'Rejected' if s == 'rejected' else 'Decision Approved' }}</div>
+        <div class="step-box {{ 'done' if s == 'refunded' }}">4. Refund Completed</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h3 style="margin-bottom:.75rem;">Claim Details</h3>
+        <div class="tracker-metrics" style="margin-bottom:.9rem;">
+          <div>
+            <span class="tracker-metric-label">Reason</span>
+            <span class="tracker-metric-value">{{ ticket.reason_label }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Resolution</span>
+            <span class="tracker-metric-value">{{ ticket.requested_resolution.replace('_', ' ').title() }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Refund Amount</span>
+            <span class="tracker-metric-value">{{ format_money(ticket.refund_amount or ticket.purchase.total_amount, ticket.purchase.currency) }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Purchase Ref</span>
+            <span class="tracker-metric-value mono">{{ ticket.purchase.reference_code }}</span>
+          </div>
+        </div>
+        <p style="font-size:.94rem;color:var(--text-secondary);">{{ ticket.description }}</p>
+
+        {% if ticket.shop_notes %}
+          <div class="card-subtle" style="margin-top:1rem;">
+            <strong>Seller Response Note</strong>
+            <p style="margin:.35rem 0 0;font-size:.9rem;color:var(--text-secondary);">{{ ticket.shop_notes }}</p>
+          </div>
+        {% endif %}
+
+        {% if ticket.evidence %}
+          <div style="margin-top:1rem;">
+            <strong style="display:block;margin-bottom:.4rem;">Uploaded Evidence Photo</strong>
+            <img src="{{ url_for('public.serve_upload', bucket='return_evidence', filename=ticket.evidence) }}"
+                 alt="Return evidence"
+                 style="max-width:100%;max-height:240px;border-radius:var(--radius-sm);border:1px solid var(--border-light);">
+          </div>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h3 style="margin-bottom:.75rem;">Ticket Audit Log</h3>
+        {% if ticket.history_entries %}
+          <div class="timeline">
+            {% for h in ticket.history_entries %}
+              <div class="timeline-item">
+                <div style="display:flex;justify-content:space-between;gap:.5rem;">
+                  <strong>{{ h.action.replace('_', ' ').title() }}</strong>
+                  <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %H:%M') }}</span>
+                </div>
+                <div class="field-hint">{{ h.details }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-sub">Waiting for seller review updates.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}{{ purchase.product.product_name }} — Purchase Details{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('purchases') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <div style="display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-bottom:.25rem;">
+          <span class="mono badge badge-neutral">{{ purchase.reference_code }}</span>
+          {{ status_badge(report.overall_status, report.overall_label) }}
+        </div>
+        <h1>{{ purchase.product.product_name }}</h1>
+        <p class="page-sub">Purchased from <strong>{{ purchase.shop.shop_name }}</strong> on {{ format_short_date(purchase.purchase_date) }}</p>
+      </div>
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap;" class="no-print">
+        <a class="btn btn-secondary" href="{{ url_for('customer.download_eligibility_pdf', purchase_id=purchase.id) }}">Download PDF Summary</a>
+        <a class="btn btn-secondary" href="{{ url_for('customer.edit_purchase', purchase_id=purchase.id) }}">Edit Proof / Condition</a>
+        {% if report.is_eligible %}
+          <a class="btn btn-primary" href="{{ url_for('returns.request_return', purchase_id=purchase.id) }}">Submit Return Request</a>
+        {% elif purchase.active_return_request %}
+          <a class="btn btn-accent" href="{{ url_for('returns.request_details', request_id=purchase.active_return_request.id) }}">View Return Ticket</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 style="font-size:1.25rem;margin-bottom:.4rem;">Five-Point Eligibility Audit</h2>
+        <p class="page-sub" style="margin-bottom:1rem;">{{ report.summary_headline }}</p>
+        <div class="audit-list">
+          {% for chk in report.checks %}
+            <div class="audit-row">
+              <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}">{{ '✓' if chk.passed else '!' }}</span>
+              <div>
+                <strong>{{ chk.label }}</strong>
+                <div class="field-hint">{{ chk.detail }}</div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem;">
+          <h2 style="font-size:1.25rem;margin:0;">Locked Policy Snapshot</h2>
+          <span class="badge badge-neutral">Immutable</span>
+        </div>
+        <p class="field-hint" style="margin-top:0;margin-bottom:.9rem;">
+          Captured on {{ format_short_date(purchase.created_at) }}. Seller edits after checkout do not alter this snapshot.
+        </p>
+
+        <div class="tracker-metrics" style="margin-bottom:.9rem;">
+          <div>
+            <span class="tracker-metric-label">Policy name</span>
+            <span class="tracker-metric-value">{{ purchase.snapshot_policy_title }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Return window</span>
+            <span class="tracker-metric-value">{{ purchase.snapshot_return_days }} {{ purchase.snapshot_day_type }} days</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Deadline date</span>
+            <span class="tracker-metric-value">{{ format_short_date(report.deadline.deadline_date) }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Timezone &amp; cutoff</span>
+            <span class="tracker-metric-value">{{ purchase.snapshot_timezone }} · {{ 'Inclusive' if purchase.snapshot_inclusive_deadline else 'Strict' }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Refund resolution</span>
+            <span class="tracker-metric-value">{{ purchase.snapshot_refund_type.replace('_', ' ').title() }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Estimated refund</span>
+            <span class="tracker-metric-value">{{ format_money(report.estimated_refund_amount, purchase.currency) }}</span>
+          </div>
+        </div>
+
+        <div class="card-subtle">
+          <strong style="font-size:.88rem;">Seller Conditions</strong>
+          <p style="margin:.3rem 0 0;font-size:.88rem;color:var(--text-secondary);">
+            {{ purchase.snapshot_conditions or "Standard seller return rules apply." }}
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="card">
+        <h3 style="margin-bottom:.75rem;">Invoices, Photos &amp; Item State</h3>
+        <div class="tracker-metrics" style="margin-bottom:1rem;">
+          <div>
+            <span class="tracker-metric-label">Order #</span>
+            <span class="tracker-metric-value mono">{{ purchase.order_number or "Not entered" }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Qty &amp; Total</span>
+            <span class="tracker-metric-value">{{ purchase.quantity }} × {{ format_money(purchase.price, purchase.currency) }} = {{ format_money(purchase.total_amount, purchase.currency) }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Condition</span>
+            <span class="tracker-metric-value">{{ purchase.condition_label }}</span>
+          </div>
+          <div>
+            <span class="tracker-metric-label">Packaging / Tags</span>
+            <span class="tracker-metric-value">{{ 'Box intact' if purchase.has_original_packaging else 'No box' }} · {{ 'Tags intact' if purchase.tags_intact else 'No tags' }}</span>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.9rem;">
+          {% if purchase.invoice_filename %}
+            <a class="btn btn-secondary btn-sm" target="_blank"
+               href="{{ url_for('public.serve_upload', bucket='invoices', filename=purchase.invoice_filename) }}">Open Attached Invoice</a>
+          {% else %}
+            <span class="badge badge-neutral">No invoice file attached</span>
+          {% endif %}
+          {% if purchase.product_photo_filename %}
+            <a class="btn btn-secondary btn-sm" target="_blank"
+               href="{{ url_for('public.serve_upload', bucket='product_photos', filename=purchase.product_photo_filename) }}">Open Product Photo</a>
+          {% endif %}
+        </div>
+
+        {% if purchase.product_photo_filename %}
+          <img src="{{ url_for('public.serve_upload', bucket='product_photos', filename=purchase.product_photo_filename) }}"
+               alt="Product photo"
+               style="max-width:100%;max-height:220px;border-radius:var(--radius-sm);border:1px solid var(--border-light);object-fit:cover;">
+        {% endif %}
+
+        {% if purchase.notes %}
+          <p class="field-hint" style="margin-top:.8rem;"><strong>Notes:</strong> {{ purchase.notes }}</p>
+        {% endif %}
+
+        {% if not purchase.active_return_request %}
+          <form method="post" action="{{ url_for('customer.delete_purchase', purchase_id=purchase.id) }}" style="margin-top:1rem;" onsubmit="return confirm('Remove this purchase from your tracker?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-danger btn-sm">Delete Purchase Record</button>
+          </form>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h3 style="margin-bottom:.75rem;">Purchase &amp; Return History</h3>
+        {% if purchase.history_entries %}
+          <div class="timeline">
+            {% for h in purchase.history_entries %}
+              <div class="timeline-item">
+                <div style="display:flex;justify-content:space-between;gap:.5rem;">
+                  <strong style="font-size:.9rem;">{{ h.action.replace('_', ' ').title() }}</strong>
+                  <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %H:%M') }}</span>
+                </div>
+                <div class="field-hint">{{ h.details }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="page-sub">No history recorded yet.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

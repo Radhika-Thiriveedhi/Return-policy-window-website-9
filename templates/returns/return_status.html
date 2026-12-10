@@ -1,0 +1,68 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% block title %}Return Requests &amp; Status — ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('returns') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Return Request Status</h1>
+        <p class="page-sub">Track seller decisions, refunds, and resolution notes across all active and past tickets.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{ url_for('customer.return_eligibility') }}">Check Eligible Purchases</a>
+    </div>
+
+    <div class="filter-bar">
+      <div class="pill-tabs">
+        {% for st in ['all','pending','under_review','approved','refunded','rejected','cancelled'] %}
+          <a class="pill-tab {{ 'active' if status_filter == st }}"
+             href="{{ url_for('returns.return_status', status=st) }}">{{ st.replace('_', ' ').title() }}</a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if tickets %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ticket</th>
+              <th>Product &amp; Seller</th>
+              <th>Reason</th>
+              <th>Refund</th>
+              <th>Status</th>
+              <th>Filed</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for t in tickets %}
+              <tr>
+                <td class="mono"><strong>{{ t.ticket_code }}</strong></td>
+                <td>
+                  <strong>{{ t.purchase.product.product_name }}</strong>
+                  <div class="field-hint">{{ t.shop.shop_name }}</div>
+                </td>
+                <td>{{ t.reason_label }}</td>
+                <td>{{ format_money(t.refund_amount or t.purchase.total_amount, t.purchase.currency) }}</td>
+                <td>{{ status_badge(t.status, t.status.replace('_', ' ').title()) }}</td>
+                <td>{{ format_short_date(t.created_at) }}</td>
+                <td><a class="btn btn-secondary btn-sm" href="{{ url_for('returns.request_details', request_id=t.id) }}">Inspect</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No return requests">
+        <h3>No return requests found</h3>
+        <p class="page-sub">Eligible purchases can submit a return claim directly from their detail page.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+{% from "_macros.html" import sidebar_rail with context %}
+{% block title %}Manage Users — Admin | ReturnWindow{% endblock %}
+
+{% block content %}
+<div class="container workspace-shell">
+  {{ sidebar_rail('users') }}
+
+  <div class="workspace-main">
+    <div class="page-header">
+      <div>
+        <h1>Platform Users</h1>
+        <p class="page-sub">Search customers, shop owners, and administrators or suspend compromised accounts.</p>
+      </div>
+    </div>
+
+    <form method="get" class="filter-bar">
+      <div class="pill-tabs">
+        {% for r in ['all','customer','shop_owner','admin'] %}
+          <a class="pill-tab {{ 'active' if role_filter == r }}"
+             href="{{ url_for('admin.users', role=r, q=search_q) }}">{{ r.replace('_', ' ').title() }}</a>
+        {% endfor %}
+      </div>
+      <div style="display:flex;gap:.5rem;">
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search name or email..." style="width:220px;">
+        <input type="hidden" name="role" value="{{ role_filter }}">
+        <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+      </div>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Timezone</th>
+            <th>Joined</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <strong>{{ u.name }}</strong>
+                <div class="mono field-hint">{{ u.email }}</div>
+              </td>
+              <td><span class="badge badge-neutral">{{ u.role.replace('_', ' ').title() }}</span></td>
+              <td class="mono">{{ u.timezone }}</td>
+              <td>{{ format_short_date(u.created_at) }}</td>
+              <td>
+                <span class="badge {{ 'badge-eligible' if u.is_active else 'badge-expired' }}">
+                  {{ 'Active' if u.is_active else 'Suspended' }}
+                </span>
+              </td>
+              <td>
+                {% if u.id != current_user.id %}
+                  <form method="post" action="{{ url_for('admin.toggle_user_active', user_id=u.id) }}" style="margin:0;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-secondary btn-sm">{{ 'Suspend' if u.is_active else 'Activate' }}</button>
+                  </form>
+                {% else %}
+                  <span class="field-hint">Current admin</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
