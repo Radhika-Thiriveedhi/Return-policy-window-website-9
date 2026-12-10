@@ -125,5 +125,6 @@ def platform_overview_api():
             "verified_shops": Shop.query.filter_by(is_active=True, is_verified=True).count(),
             "active_policies": ReturnPolicy.query.filter_by(is_active=True).count(),
             "tracked_purchases": Purchase.query.count(),
+            "open_return_requests": ReturnRequest.query.filter(ReturnRequest.status.in_(["pending", "under_review"])).count(),
         }
     )
