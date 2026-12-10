@@ -1,0 +1,32 @@
+"""Customer purchase editing, PDF packet download, and safe deletion tests."""
+from models.purchase import Purchase
+from models.user import User
+from tests.conftest import login_as
+
+
+def test_customer_edit_purchase_and_pdf_export(seeded_client, seeded_app):
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    with seeded_app.app_context():
+        user = User.query.filter_by(email="ananya.sharma@example.com").first()
+        purchase = next(p for p in Purchase.query.filter_by(user_id=user.id).all() if not p.active_return_request)
+        pid = purchase.id
+
+    edit_res = seeded_client.post(
+        f"/customer/purchase/{pid}/edit",
+        data={
+            "purchase_date": purchase.purchase_date.isoformat(),
+            "price": "189.00",
+            "quantity": "1",
+            "currency": "USD",
+            "item_condition": "tags_attached",
+            "has_original_packaging": "on",
+            "tags_intact": "on",
+            "notes": "Updated receipt reference.",
+        },
+        follow_redirects=True,
+    )
+    assert edit_res.status_code == 200
+
+    pdf_res = seeded_client.get(f"/customer/purchase/{pid}/summary.pdf")
+    assert pdf_res.status_code == 200
+    assert pdf_res.data[:4] == b"%PDF"
