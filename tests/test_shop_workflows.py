@@ -34,3 +34,26 @@ def test_shop_owner_manages_products_and_profile(seeded_client, seeded_app):
     seeded_client.post(f"/shop/products/{pid}/toggle", follow_redirects=True)
     with seeded_app.app_context():
         assert Product.query.filter_by(id=pid).first().is_active is False
+
+
+
+def test_shop_owner_reviews_return_ticket(seeded_client, seeded_app):
+    login_as(seeded_client, "owner@nordichome.shop", "ShopOwner@123")
+    with seeded_app.app_context():
+        ticket = ReturnRequest.query.filter_by(status="pending").first() or ReturnRequest.query.first()
+        owner_shop_id = ticket.shop_id
+        from models.shop import Shop
+
+        shop = Shop.query.filter_by(id=owner_shop_id).first()
+        owner_email = shop.owner.email
+        tid = ticket.id
+
+    login_as(seeded_client, owner_email, "ShopOwner@123")
+    res = seeded_client.post(
+        f"/shop/return-requests/{tid}/review",
+        data={"status": "approved", "shop_notes": "Packaging verified clean.", "refund_amount": "120.00"},
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    with seeded_app.app_context():
+        assert ReturnRequest.query.filter_by(id=tid).first().status == "approved"
