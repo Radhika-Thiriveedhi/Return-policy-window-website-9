@@ -231,6 +231,7 @@ def my_tickets_api():
                     "status": t.status,
                     "reason": t.reason,
                     "requested_resolution": t.requested_resolution,
+                    "refund_amount": t.refund_amount,
                 }
                 for t in tickets
             ],
