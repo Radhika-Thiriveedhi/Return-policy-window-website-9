@@ -75,3 +75,19 @@ def sanitize_csv_cell(value) -> str:
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
+
+
+
+def clamp_percentage(value: float | int | None, minimum: float = 0.0, maximum: float = 100.0) -> float:
+    """Clamp a percentage value safely inside [minimum, maximum]."""
+    try:
+        num = float(value if value is not None else minimum)
+    except (TypeError, ValueError):
+        return float(minimum)
+    return round(max(float(minimum), min(float(maximum), num)), 2)
+
+
+def slugify_text(raw_text: str | None) -> str:
+    """Convert display names into lowercase hyphen-separated slugs."""
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (raw_text or "").strip().lower())
+    return cleaned.strip("-") or "item"
