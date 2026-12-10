@@ -426,3 +426,29 @@ def shop_overview_api():
             "pending_requests": ReturnRequest.query.filter_by(shop_id=shop.id, status="pending").count(),
         }
     )
+
+
+
+@shop_bp.route("/api/policies")
+@role_required("shop_owner")
+def shop_policies_api():
+    """Return active and archived policies owned by the signed-in merchant."""
+    shop = _get_or_create_owner_shop()
+    items = ReturnPolicy.query.filter_by(shop_id=shop.id).order_by(ReturnPolicy.is_default.desc()).all()
+    return jsonify(
+        {
+            "count": len(items),
+            "policies": [
+                {
+                    "id": pol.id,
+                    "title": pol.title,
+                    "return_days": pol.return_days,
+                    "day_type": pol.day_type,
+                    "version": pol.version,
+                    "is_default": pol.is_default,
+                    "is_active": pol.is_active,
+                }
+                for pol in items
+            ],
+        }
+    )
