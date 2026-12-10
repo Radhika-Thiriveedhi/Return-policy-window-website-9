@@ -27,3 +27,11 @@ def test_save_uploaded_file_blocks_executables_and_removes_safely(tmp_path):
 
     remove_uploaded_file(str(dest), saved)
     assert not (dest / saved).is_file()
+
+
+
+def test_serve_upload_blocks_traversal_and_unknown_bucket(seeded_client):
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    assert seeded_client.get("/uploads/invalid_bucket/file.pdf").status_code == 404
+    assert seeded_client.get("/uploads/invoices/..%2fsecret.txt").status_code == 404
+    assert seeded_client.get("/uploads/invoices/missing_receipt.pdf").status_code == 403
