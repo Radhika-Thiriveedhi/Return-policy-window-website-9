@@ -211,3 +211,51 @@ def test_custom_external_seller_and_password_reset(ctx):
     assert b"American Eagle Outfitters" in custom_res.data
     assert b"Relaxed Denim Jacket" in custom_res.data
 
+
+
+
+def test_customer_cancel_return_ticket_and_duplicate_cancel_guard(ctx):
+    client = ctx["client"]
+    client.post("/auth/login", data={"email": "cust@test.com", "password": "Secret123"})
+    p = Purchase.query.filter_by(user_id=ctx["cust_id"]).first()
+    if p is None:
+        client.post(
+            "/customer/add-purchase",
+            data={
+                "seller_mode": "directory",
+                "shop_id": ctx["shop_id"],
+                "product_id": ctx["product_id"],
+                "purchase_date": date.today().isoformat(),
+                "price": "48.00",
+                "quantity": "1",
+                "currency": "USD",
+                "item_condition": "tags_attached",
+                "has_original_packaging": "on",
+                "tags_intact": "on",
+                "order_number": "ORD-CANCEL-1",
+            },
+        )
+        p = Purchase.query.filter_by(order_number="ORD-CANCEL-1").first()
+
+    client.post(
+        f"/returns/request/{p.id}",
+        data={"reason": "size_fit", "description": "Need different fit before window ends.", "requested_resolution": "exchange_only"},
+    )
+    ticket = ReturnRequest.query.filter_by(purchase_id=p.id).order_by(ReturnRequest.id.desc()).first()
+    cancel = client.post(f"/returns/cancel/{ticket.id}", follow_redirects=True)
+    assert cancel.status_code == 200 and b"cancelled" in cancel.data.lower()
+    assert ReturnRequest.query.filter_by(id=ticket.id).first().status == "cancelled"
+
+    second = client.post(f"/returns/cancel/{ticket.id}", follow_redirects=True)
+    assert b"Only pending or under-review" in second.data
+
+
+
+def test_return_ticket_missing_id_and_foreign_user_blocked(ctx):
+    client = ctx["client"]
+    client.post("/auth/login", data={"email": "other@test.com", "password": "Secret123"})
+    assert client.get("/returns/details/999999").status_code == 404
+    t = ReturnRequest.query.first()
+    if t:
+        assert client.get(f"/returns/details/{t.id}").status_code == 403
+        assert client.post(f"/returns/cancel/{t.id}").status_code == 403
