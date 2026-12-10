@@ -14,7 +14,7 @@ from models.purchase import ITEM_CONDITIONS, Purchase
 from models.return_request import ReturnHistory
 from models.shop import Shop
 from services.deadline_service import calculate_deadline_date
-from services.eligibility_service import evaluate_eligibility
+from services.eligibility_service import evaluate_eligibility, summarize_purchase_windows
 from services.invoice_service import build_eligibility_pdf, remove_uploaded_file, save_uploaded_file
 from services.notification_service import record_history, sync_customer_deadline_notifications
 from services.policy_service import (
@@ -696,3 +696,37 @@ def profile():
         return redirect(url_for("customer.profile"))
 
     return render_template("customer/profile.html", timezones=TIMEZONE_CHOICES)
+
+
+
+@customer_bp.route("/api/summary")
+@role_required("customer")
+def customer_summary_api():
+    """Return purchase window health summary JSON for the current customer."""
+    purchases = Purchase.query.filter_by(user_id=current_user.id).all()
+    summary = summarize_purchase_windows(purchases, expiring_soon_days=current_user.alert_lead_days)
+    return jsonify(summary)
+
+
+
+@customer_bp.route("/api/purchases")
+@role_required("customer")
+def customer_purchases_api():
+    """Return JSON list of tracked purchases and locked deadlines for the signed-in customer."""
+    purchases = Purchase.query.filter_by(user_id=current_user.id).order_by(Purchase.computed_deadline_date.asc()).all()
+    return jsonify(
+        {
+            "count": len(purchases),
+            "purchases": [
+                {
+                    "id": p.id,
+                    "reference_code": p.reference_code,
+                    "product_name": p.product.product_name if p.product else "",
+                    "shop_name": p.shop.shop_name if p.shop else "",
+                    "deadline_date": p.computed_deadline_date.isoformat(),
+                    "return_days": p.snapshot_return_days,
+                }
+                for p in purchases
+            ],
+        }
+    )
