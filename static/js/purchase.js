@@ -45,27 +45,49 @@ document.addEventListener("DOMContentLoaded", () => {
         deadlineHint = `${dt.toISOString().slice(0, 10)} (${policy.return_days} calendar days)`;
       }
     }
-    policyPreview.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem;">
-        <strong>${policy.title}</strong>
-        <span class="badge badge-eligible">${policy.return_days} ${policy.day_type}d</span>
-      </div>
-      <div class="field-hint" style="margin-bottom:.35rem;">
-        Estimated cutoff: <span class="mono">${deadlineHint}</span> · TZ: ${policy.timezone}
-      </div>
-      <div style="font-size:.86rem;color:var(--text-secondary);">${policy.conditions || "Standard return rules apply."}</div>
-    `;
+    policyPreview.replaceChildren();
+
+    const headerRow = document.createElement("div");
+    headerRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.4rem;";
+    const titleEl = document.createElement("strong");
+    titleEl.textContent = policy.title || "Standard Return Policy";
+    const daysBadge = document.createElement("span");
+    daysBadge.className = "badge badge-eligible";
+    daysBadge.textContent = `${policy.return_days} ${policy.day_type}d`;
+    headerRow.append(titleEl, daysBadge);
+
+    const cutoffRow = document.createElement("div");
+    cutoffRow.className = "field-hint";
+    cutoffRow.style.marginBottom = ".35rem";
+    cutoffRow.append("Estimated cutoff: ");
+    const cutoffSpan = document.createElement("span");
+    cutoffSpan.className = "mono";
+    cutoffSpan.textContent = deadlineHint;
+    cutoffRow.append(cutoffSpan, ` · TZ: ${policy.timezone || "Asia/Kolkata"}`);
+
+    const condRow = document.createElement("div");
+    condRow.style.cssText = "font-size:.86rem;color:var(--text-secondary);";
+    condRow.textContent = policy.conditions || "Standard return rules apply.";
+
+    policyPreview.append(headerRow, cutoffRow, condRow);
+  };
+
+  const setSelectPlaceholder = (selectEl, label) => {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = label;
+    selectEl.replaceChildren(opt);
   };
 
   const loadShopProducts = async (shopId) => {
     if (!shopId || !productSelect) return;
-    productSelect.innerHTML = '<option value="">Loading products...</option>';
+    setSelectPlaceholder(productSelect, "Loading products...");
     try {
       const res = await fetch(`/customer/api/shop-data/${shopId}`);
       if (!res.ok) return;
       const data = await res.json();
       shopProducts = data.products || [];
-      productSelect.innerHTML = '<option value="">Select a product...</option>';
+      setSelectPlaceholder(productSelect, "Select a product...");
       shopProducts.forEach((prod) => {
         const opt = document.createElement("option");
         opt.value = prod.id;
@@ -76,7 +98,7 @@ document.addEventListener("DOMContentLoaded", () => {
         updatePolicyPreview(data.default_policy);
       }
     } catch (_err) {
-      productSelect.innerHTML = '<option value="">Unable to load products</option>';
+      setSelectPlaceholder(productSelect, "Unable to load products");
     }
   };
 
