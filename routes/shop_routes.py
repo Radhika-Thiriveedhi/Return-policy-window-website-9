@@ -206,6 +206,45 @@ def policies():
     return render_template("shop/policies.html", shop=shop, policies=items)
 
 
+def _extract_policy_form_fields(shop: Shop) -> dict:
+    """Parse common return policy form fields with shop defaults."""
+    return {
+        "title": (request.form.get("title") or "").strip(),
+        "return_days": parse_positive_int(request.form.get("return_days")),
+        "day_type": (request.form.get("day_type") or "calendar").strip(),
+        "inclusive": request.form.get("inclusive_deadline") == "on",
+        "tz_name": (request.form.get("timezone") or shop.default_timezone).strip(),
+        "conditions": (request.form.get("conditions") or "").strip(),
+        "refund_type": (request.form.get("refund_type") or "original_payment").strip(),
+        "product_id_raw": parse_positive_int(request.form.get("product_id")),
+        "category_scope": (request.form.get("category_scope") or "").strip(),
+        "restocking_fee": parse_non_negative_float(request.form.get("restocking_fee_pct"), default=0.0),
+        "requires_receipt": request.form.get("requires_receipt") == "on",
+        "requires_packaging": request.form.get("requires_original_packaging") == "on",
+        "requires_unused": request.form.get("requires_unused") == "on",
+        "is_default": request.form.get("is_default") == "on",
+    }
+
+
+def _resolve_shop_product_id(shop: Shop, product_id_raw: int | None) -> int | None:
+    if not product_id_raw:
+        return None
+    prod = db.session.get(Product, product_id_raw)
+    return prod.id if (prod and prod.shop_id == shop.id) else None
+
+
+def _render_policy_view(template_name: str, status_code: int = 200, **ctx):
+    rendered = render_template(
+        template_name,
+        refund_types=REFUND_TYPES,
+        day_types=DAY_TYPES,
+        categories=CATEGORY_CHOICES,
+        timezones=TIMEZONE_CHOICES,
+        **ctx,
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
 @shop_bp.route("/policies/add", methods=["GET", "POST"])
 @role_required("shop_owner")
 def add_policy():
@@ -213,85 +252,44 @@ def add_policy():
     products = Product.query.filter_by(shop_id=shop.id, is_active=True).all()
 
     if request.method == "POST":
-        title = (request.form.get("title") or "").strip()
-        return_days = parse_positive_int(request.form.get("return_days"))
-        day_type = (request.form.get("day_type") or "calendar").strip()
-        inclusive = request.form.get("inclusive_deadline") == "on"
-        tz_name = (request.form.get("timezone") or shop.default_timezone).strip()
-        conditions = (request.form.get("conditions") or "").strip()
-        refund_type = (request.form.get("refund_type") or "original_payment").strip()
-        product_id_raw = parse_positive_int(request.form.get("product_id"))
-        category_scope = (request.form.get("category_scope") or "").strip()
-        restocking_fee = parse_non_negative_float(request.form.get("restocking_fee_pct"), default=0.0)
-        requires_receipt = request.form.get("requires_receipt") == "on"
-        requires_packaging = request.form.get("requires_original_packaging") == "on"
-        requires_unused = request.form.get("requires_unused") == "on"
-        is_default = request.form.get("is_default") == "on"
-
+        f = _extract_policy_form_fields(shop)
         errors = []
-        if len(title) < 3:
+        if len(f["title"]) < 3:
             errors.append("Policy title must be at least 3 characters.")
-        if return_days is None:
+        if f["return_days"] is None:
             errors.append("Return period must be 0 or more days.")
-        if refund_type not in dict(REFUND_TYPES):
+        if f["refund_type"] not in dict(REFUND_TYPES):
             errors.append("Select a valid refund type.")
-        if not is_valid_timezone(tz_name):
-            tz_name = shop.default_timezone
-
-        target_product_id = None
-        if product_id_raw:
-            prod = db.session.get(Product, product_id_raw)
-            if prod and prod.shop_id == shop.id:
-                target_product_id = prod.id
+        tz_name = f["tz_name"] if is_valid_timezone(f["tz_name"]) else shop.default_timezone
+        target_product_id = _resolve_shop_product_id(shop, f["product_id_raw"])
 
         if errors:
             for msg in errors:
                 flash(msg, "danger")
-            return (
-                render_template(
-                    "shop/add_policy.html",
-                    shop=shop,
-                    products=products,
-                    refund_types=REFUND_TYPES,
-                    day_types=DAY_TYPES,
-                    categories=CATEGORY_CHOICES,
-                    timezones=TIMEZONE_CHOICES,
-                    form_data=request.form,
-                ),
-                400,
-            )
+            return _render_policy_view("shop/add_policy.html", status_code=400, shop=shop, products=products, form_data=request.form)
 
         create_policy(
             shop=shop,
-            title=title,
-            return_days=return_days,
-            day_type=day_type,
-            inclusive_deadline=inclusive,
+            title=f["title"],
+            return_days=f["return_days"],
+            day_type=f["day_type"],
+            inclusive_deadline=f["inclusive"],
             timezone_name=tz_name,
-            conditions=conditions,
-            refund_type=refund_type,
-            requires_receipt=requires_receipt,
-            requires_original_packaging=requires_packaging,
-            requires_unused=requires_unused,
-            restocking_fee_pct=restocking_fee or 0.0,
+            conditions=f["conditions"],
+            refund_type=f["refund_type"],
+            requires_receipt=f["requires_receipt"],
+            requires_original_packaging=f["requires_packaging"],
+            requires_unused=f["requires_unused"],
+            restocking_fee_pct=f["restocking_fee"] or 0.0,
             product_id=target_product_id,
-            category_scope=category_scope or None,
-            is_default=is_default and target_product_id is None,
+            category_scope=f["category_scope"] or None,
+            is_default=f["is_default"] and target_product_id is None,
         )
         db.session.commit()
         flash("Return policy published for future purchases.", "success")
         return redirect(url_for("shop.policies"))
 
-    return render_template(
-        "shop/add_policy.html",
-        shop=shop,
-        products=products,
-        refund_types=REFUND_TYPES,
-        day_types=DAY_TYPES,
-        categories=CATEGORY_CHOICES,
-        timezones=TIMEZONE_CHOICES,
-        form_data={},
-    )
+    return _render_policy_view("shop/add_policy.html", shop=shop, products=products, form_data={})
 
 
 @shop_bp.route("/policies/<int:policy_id>/edit", methods=["GET", "POST"])
