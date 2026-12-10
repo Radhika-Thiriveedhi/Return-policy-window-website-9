@@ -161,3 +161,18 @@ def test_invalid_timezone_falls_back_cleanly_and_urgency_buckets():
     assert classify_urgency_bucket(3, True) == "soon"
     assert classify_urgency_bucket(6, True) == "safe"
     assert classify_urgency_bucket(0, False) == "expired"
+
+
+
+def test_zero_day_final_sale_window_expires_immediately_next_day():
+    from services.deadline_service import evaluate_deadline
+
+    res = evaluate_deadline(
+        purchase_date=date(2026, 12, 1),
+        return_days=0,
+        as_of=date(2026, 12, 2),
+    )
+    assert res.is_within_window is False
+    assert res.is_returnable is False
+    assert res.window_status == "non_returnable"
+    assert res.days_remaining == -1
