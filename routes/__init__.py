@@ -61,7 +61,7 @@ def simulate_deadline_api():
 
 
 def _is_upload_authorized(bucket: str, filename: str) -> bool:
-    """Verify current user owns or sells the record linked to the requested file."""
+    """Check admin role, buyer ownership, or merchant shop ownership for a stored upload."""
     if current_user.is_admin:
         return True
     model_map = {
