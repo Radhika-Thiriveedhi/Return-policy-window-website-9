@@ -706,3 +706,27 @@ def customer_summary_api():
     purchases = Purchase.query.filter_by(user_id=current_user.id).all()
     summary = summarize_purchase_windows(purchases, expiring_soon_days=current_user.alert_lead_days)
     return jsonify(summary)
+
+
+
+@customer_bp.route("/api/purchases")
+@role_required("customer")
+def customer_purchases_api():
+    """Return JSON list of tracked purchases and locked deadlines for the signed-in customer."""
+    purchases = Purchase.query.filter_by(user_id=current_user.id).order_by(Purchase.computed_deadline_date.asc()).all()
+    return jsonify(
+        {
+            "count": len(purchases),
+            "purchases": [
+                {
+                    "id": p.id,
+                    "reference_code": p.reference_code,
+                    "product_name": p.product.product_name if p.product else "",
+                    "shop_name": p.shop.shop_name if p.shop else "",
+                    "deadline_date": p.computed_deadline_date.isoformat(),
+                    "return_days": p.snapshot_return_days,
+                }
+                for p in purchases
+            ],
+        }
+    )
