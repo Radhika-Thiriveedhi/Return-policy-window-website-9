@@ -41,3 +41,19 @@ def test_shop_owner_creates_and_updates_policy_version(seeded_client, seeded_app
         follow_redirects=True,
     )
     assert edit_res.status_code == 200 and b"(v2)" in edit_res.data
+
+
+
+def test_policy_validation_and_adoption_metrics(seeded_client, seeded_app):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    bad = seeded_client.post(
+        "/shop/policies/add",
+        data={"title": "ab", "return_days": "-2", "refund_type": "bad"},
+    )
+    assert bad.status_code == 400
+
+    with seeded_app.app_context():
+        shop = Shop.query.filter_by(shop_name="SoundCraft Audio").first()
+        assert count_active_shop_policies(shop.id) >= 2
+        summary = get_policy_adoption_summary()
+        assert summary["active"] >= 5 and summary["default_policies"] >= 4
