@@ -18,7 +18,7 @@ from services.eligibility_service import evaluate_eligibility
 
 
 def seed_demo_data() -> None:
-    """Populate realistic shops, policies, purchases, and return tickets on an empty DB."""
+    """Populate demo shops, policy presets, purchases, and return claims once on empty DB."""
     if User.query.first() is not None:
         return
 
