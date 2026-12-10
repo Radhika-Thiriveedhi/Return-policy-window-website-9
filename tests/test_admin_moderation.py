@@ -23,3 +23,14 @@ def test_admin_toggles_shop_verification_active_and_policies(seeded_client, seed
 
     assert seeded_client.get("/admin/reports").status_code == 200
     assert seeded_client.get("/admin/purchases").status_code == 200
+
+
+
+def test_admin_cannot_self_suspend_account(seeded_client, seeded_app):
+    login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
+    with seeded_app.app_context():
+        admin_id = User.query.filter_by(email="admin@returnwindow.app").first().id
+    res = seeded_client.post(f"/admin/users/{admin_id}/toggle", follow_redirects=True)
+    assert b"cannot deactivate" in res.data.lower()
+    with seeded_app.app_context():
+        assert User.query.filter_by(id=admin_id).first().is_active is True
