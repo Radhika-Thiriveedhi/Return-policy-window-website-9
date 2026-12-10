@@ -202,3 +202,15 @@ def evaluate_purchase_deadline(
         as_of=as_of,
         expiring_soon_days=expiring_soon_days,
     )
+
+
+
+def classify_urgency_bucket(days_remaining: int, within_window: bool) -> str:
+    """Classify remaining return window days into stable UI urgency buckets."""
+    if not within_window:
+        return "expired"
+    if days_remaining <= 1:
+        return "critical"
+    if days_remaining <= 3:
+        return "soon"
+    return "safe"
