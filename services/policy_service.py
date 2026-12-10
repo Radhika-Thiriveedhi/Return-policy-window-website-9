@@ -212,3 +212,20 @@ def compute_snapshot_deadline(purchase, purchase_date: date | None = None) -> da
         return_days=purchase.snapshot_return_days,
         day_type=purchase.snapshot_day_type,
     )
+
+
+
+def count_active_shop_policies(shop_id: int) -> int:
+    """Count currently active return policies configured for a seller shop."""
+    return ReturnPolicy.query.filter_by(shop_id=shop_id, is_active=True).count()
+
+
+def get_policy_adoption_summary() -> dict:
+    """Aggregate active, default, and SKU-scoped return policies platform-wide."""
+    active = ReturnPolicy.query.filter_by(is_active=True).all()
+    return {
+        "total": ReturnPolicy.query.count(),
+        "active": len(active),
+        "default_policies": sum(1 for p in active if p.is_default),
+        "product_specific": sum(1 for p in active if p.product_id is not None),
+    }
