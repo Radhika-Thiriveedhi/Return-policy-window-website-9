@@ -42,3 +42,21 @@
     </nav>
   </aside>
 {%- endmacro %}
+
+
+{% macro timezone_options(timezones, selected_tz) -%}
+  {% for tz_val, tz_label in timezones %}
+    <option value="{{ tz_val }}" {{ 'selected' if selected_tz == tz_val }}>{{ tz_label }}</option>
+  {% endfor %}
+{%- endmacro %}
+
+{% macro tracker_window_metrics(purchase_obj, report_obj) -%}
+  <div>
+    <span class="tracker-metric-label">Return period</span>
+    <span class="tracker-metric-value">{{ purchase_obj.snapshot_return_days }} {{ purchase_obj.snapshot_day_type }}d</span>
+  </div>
+  <div>
+    <span class="tracker-metric-label">Return deadline</span>
+    <span class="tracker-metric-value">{{ format_short_date(report_obj.deadline.deadline_date) }}</span>
+  </div>
+{%- endmacro %}
