@@ -142,3 +142,13 @@ def test_duplicate_email_and_weak_password_rejected_on_register(client):
         follow_redirects=True,
     )
     assert dup.status_code == 400 and b"already exists" in dup.data
+
+
+
+def test_password_reset_rejects_tampered_token(client):
+    res = client.post(
+        "/auth/forgot-password",
+        data={"action": "reset", "token": "tampered.reset.token", "password": "NewPass123", "confirm_password": "NewPass123"},
+        follow_redirects=True,
+    )
+    assert res.status_code == 200 and (b"invalid" in res.data.lower() or b"expired" in res.data.lower())
