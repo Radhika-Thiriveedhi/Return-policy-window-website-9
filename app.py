@@ -1,4 +1,4 @@
-"""Flask application factory and entrypoint for ReturnWindow."""
+"""Flask application factory, security middleware, and blueprint entrypoint for ReturnWindow."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def _ensure_directories(app: Flask) -> None:
 
 
 def create_app(config_name: str | None = None) -> Flask:
-    """Create and configure a ReturnWindow Flask application instance."""
+    """Build and configure an isolated ReturnWindow Flask application instance."""
     resolved_env = config_name or os.environ.get("FLASK_ENV", "development")
     config_cls = CONFIG_MAP.get(resolved_env, CONFIG_MAP["development"])
 
