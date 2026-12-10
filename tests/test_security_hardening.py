@@ -46,3 +46,21 @@ def test_sanitize_csv_cell_neutralizes_formulas():
     assert sanitize_csv_cell("@SUM") == "'@SUM"
     assert sanitize_csv_cell("Normal Seller") == "Normal Seller"
     assert sanitize_csv_cell(None) == ""
+
+
+
+def test_admin_csv_export_neutralizes_injected_seller_formula(seeded_client, seeded_app):
+    from extensions import db
+    from models.purchase import Purchase
+    from models.shop import Shop
+    from tests.conftest import login_as
+
+    with seeded_app.app_context():
+        p = Purchase.query.first()
+        p.shop.shop_name = "=CMD('calc')"
+        db.session.commit()
+
+    login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
+    res = seeded_client.get("/admin/reports/export.csv")
+    assert res.status_code == 200
+    assert b"'=CMD('calc')" in res.data
