@@ -12,3 +12,12 @@ def test_build_eligibility_pdf_generates_valid_pdf_bytes(seeded_app):
         data = buf.getvalue()
         assert data.startswith(b"%PDF-")
         assert len(data) > 800
+
+
+
+def test_build_eligibility_pdf_works_across_multiple_purchases(seeded_app):
+    with seeded_app.app_context():
+        for p in Purchase.query.limit(3).all():
+            rep = evaluate_eligibility(p)
+            raw = build_eligibility_pdf(p, rep).getvalue()
+            assert raw.startswith(b"%PDF-")
