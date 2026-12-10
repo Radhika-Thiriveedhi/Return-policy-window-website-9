@@ -73,3 +73,21 @@ def is_safe_redirect_url(target: str | None) -> bool:
     ref_url = urlparse(request.host_url)
     test_url = urlparse(urljoin(request.host_url, cleaned))
     return test_url.scheme in ("http", "https") and ref_url.netloc == test_url.netloc
+
+
+
+def truncate_label(text: str | None, max_len: int = 48) -> str:
+    """Shorten long titles gracefully with an ellipsis."""
+    val = (text or "").strip()
+    if len(val) <= max_len:
+        return val
+    return val[: max(1, max_len - 1)].rstrip() + "…"
+
+
+def mask_email_address(email: str | None) -> str:
+    """Mask local-part characters of an email address for diagnostic displays."""
+    if not email or "@" not in email:
+        return ""
+    local, domain = email.split("@", 1)
+    prefix = local[:2] if len(local) >= 2 else local[:1]
+    return f"{prefix}***@{domain}"
