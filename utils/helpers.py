@@ -61,8 +61,15 @@ def generate_reference_code(prefix: str = "RW") -> str:
 
 
 def is_safe_redirect_url(target: str | None) -> bool:
+    """Allow only local relative redirects without protocol-relative or backslash tricks."""
     if not target:
         return False
+    cleaned = target.strip()
+    if not cleaned or cleaned.startswith("//") or "\\" in cleaned:
+        return False
+    parsed_raw = urlparse(cleaned)
+    if parsed_raw.scheme or parsed_raw.netloc:
+        return False
     ref_url = urlparse(request.host_url)
-    test_url = urlparse(urljoin(request.host_url, target))
+    test_url = urlparse(urljoin(request.host_url, cleaned))
     return test_url.scheme in ("http", "https") and ref_url.netloc == test_url.netloc
