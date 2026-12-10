@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 
 from flask import Blueprint, abort, current_app, jsonify, render_template, request, send_from_directory
 from flask_login import current_user, login_required
@@ -69,6 +70,8 @@ def serve_upload(bucket: str, filename: str):
     }
     target_dir = bucket_map.get(bucket)
     if target_dir is None:
+        abort(404)
+    if not filename or "/" in filename or "\\" in filename or ".." in filename or Path(filename).name != filename:
         abort(404)
 
     authorized = current_user.is_admin
