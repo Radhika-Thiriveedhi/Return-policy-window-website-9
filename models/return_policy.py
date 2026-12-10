@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 REFUND_TYPES = (
     ("original_payment", "Original payment method"),
@@ -19,7 +20,7 @@ DAY_TYPES = (
 )
 
 
-class ReturnPolicy(db.Model):
+class ReturnPolicy(MutableTimestampMixin, db.Model):
     """Seller return policy rules applicable to a shop or specific product."""
 
     __tablename__ = "return_policies"
@@ -46,17 +47,7 @@ class ReturnPolicy(db.Model):
     is_default = db.Column(db.Boolean, nullable=False, default=False)
     is_active = db.Column(db.Boolean, nullable=False, default=True)
     version = db.Column(db.Integer, nullable=False, default=1)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
-    updated_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     shop = db.relationship("Shop", back_populates="policies")
     product = db.relationship("Product", back_populates="policies")
