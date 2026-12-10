@@ -60,6 +60,25 @@ def simulate_deadline_api():
     return jsonify(result.to_dict())
 
 
+def _is_upload_authorized(bucket: str, filename: str) -> bool:
+    """Verify current user owns or sells the record linked to the requested file."""
+    if current_user.is_admin:
+        return True
+    model_map = {
+        "invoices": (Purchase, "invoice_filename"),
+        "product_photos": (Purchase, "product_photo_filename"),
+        "return_evidence": (ReturnRequest, "evidence"),
+    }
+    entry = model_map.get(bucket)
+    if not entry:
+        return False
+    model_cls, field_name = entry
+    match = model_cls.query.filter_by(**{field_name: filename}).first()
+    if not match:
+        return False
+    return match.user_id == current_user.id or bool(match.shop and match.shop.owner_id == current_user.id)
+
+
 @public_bp.route("/uploads/<bucket>/<path:filename>")
 @login_required
 def serve_upload(bucket: str, filename: str):
@@ -74,37 +93,7 @@ def serve_upload(bucket: str, filename: str):
     if not filename or "/" in filename or "\\" in filename or ".." in filename or Path(filename).name != filename:
         abort(404)
 
-    authorized = current_user.is_admin
-    if not authorized:
-        if bucket == "invoices":
-            match = Purchase.query.filter_by(invoice_filename=filename).first()
-            authorized = bool(
-                match
-                and (
-                    match.user_id == current_user.id
-                    or (match.shop and match.shop.owner_id == current_user.id)
-                )
-            )
-        elif bucket == "product_photos":
-            match = Purchase.query.filter_by(product_photo_filename=filename).first()
-            authorized = bool(
-                match
-                and (
-                    match.user_id == current_user.id
-                    or (match.shop and match.shop.owner_id == current_user.id)
-                )
-            )
-        elif bucket == "return_evidence":
-            match = ReturnRequest.query.filter_by(evidence=filename).first()
-            authorized = bool(
-                match
-                and (
-                    match.user_id == current_user.id
-                    or (match.shop and match.shop.owner_id == current_user.id)
-                )
-            )
-
-    if not authorized:
+    if not _is_upload_authorized(bucket, filename):
         abort(403)
 
     return send_from_directory(target_dir, filename)
