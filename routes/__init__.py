@@ -10,6 +10,7 @@ from flask_login import current_user, login_required
 
 from models.purchase import Purchase
 from models.return_request import ReturnRequest
+from models.return_policy import ReturnPolicy
 from models.shop import Shop
 from routes.admin_routes import admin_bp
 from routes.auth_routes import auth_bp
@@ -107,3 +108,22 @@ def register_blueprints(app) -> None:
     app.register_blueprint(shop_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(return_bp)
+
+
+
+@public_bp.route("/health")
+def health_check():
+    """Lightweight liveness check endpoint for monitoring and CI probes."""
+    return jsonify({"status": "ok", "service": "returnwindow"})
+
+
+@public_bp.route("/api/overview")
+def platform_overview_api():
+    """Return aggregate public directory statistics across verified sellers and policies."""
+    return jsonify(
+        {
+            "verified_shops": Shop.query.filter_by(is_active=True, is_verified=True).count(),
+            "active_policies": ReturnPolicy.query.filter_by(is_active=True).count(),
+            "tracked_purchases": Purchase.query.count(),
+        }
+    )
