@@ -102,3 +102,43 @@ def test_admin_user_suspension_blocks_login(client):
         data={"email": "buyer@rw.test", "password": "BuyerPass1"},
     )
     assert blocked.status_code == 403
+
+
+
+def test_duplicate_email_and_weak_password_rejected_on_register(client):
+    weak = client.post(
+        "/auth/register",
+        data={
+            "name": "Dev",
+            "email": "dev1@example.com",
+            "password": "short",
+            "confirm_password": "short",
+        },
+        follow_redirects=True,
+    )
+    assert weak.status_code == 400 and b"at least 8 characters" in weak.data
+
+    ok = client.post(
+        "/auth/register",
+        data={
+            "name": "Dev One",
+            "email": "dev1@example.com",
+            "password": "Password1",
+            "confirm_password": "Password1",
+        },
+        follow_redirects=False,
+    )
+    assert ok.status_code == 302
+    client.get("/auth/logout")
+
+    dup = client.post(
+        "/auth/register",
+        data={
+            "name": "Dev Clone",
+            "email": "DEV1@example.com",
+            "password": "Password1",
+            "confirm_password": "Password1",
+        },
+        follow_redirects=True,
+    )
+    assert dup.status_code == 400 and b"already exists" in dup.data
