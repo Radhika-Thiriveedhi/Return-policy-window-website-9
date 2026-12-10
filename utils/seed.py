@@ -191,82 +191,30 @@ def seed_demo_data() -> None:
     db.session.flush()
 
     # Policies
-    pol_sound_default = ReturnPolicy(
-        shop_id=shop_sound.id,
-        title="Electronics 7-Day Window",
-        return_days=7,
-        day_type="calendar",
-        inclusive_deadline=True,
-        timezone="Asia/Kolkata",
-        conditions="Device must be reset, scratch-free, and returned with original box, USB-C cable, and invoice.",
-        refund_type="original_payment",
-        requires_receipt=True,
-        requires_original_packaging=True,
-        requires_unused=True,
-        restocking_fee_pct=0.0,
-        is_default=True,
-    )
-    pol_sound_clearance = ReturnPolicy(
-        shop_id=shop_sound.id,
-        product_id=prod_keycaps.id,
-        title="Clearance Accessories Final Sale",
-        return_days=0,
-        day_type="calendar",
-        inclusive_deadline=True,
-        timezone="Asia/Kolkata",
-        conditions="Final sale clearance accessories are non-returnable unless defective on arrival.",
-        refund_type="non_returnable",
-        requires_receipt=True,
-        requires_original_packaging=False,
-        requires_unused=True,
-        restocking_fee_pct=0.0,
-        is_default=False,
-    )
-    pol_stride_default = ReturnPolicy(
-        shop_id=shop_stride.id,
-        title="Footwear 10-Day Fit Guarantee",
-        return_days=10,
-        day_type="calendar",
-        inclusive_deadline=True,
-        timezone="Asia/Kolkata",
-        conditions="Soles must be clean (indoor try-on only), original shoebox and tags intact.",
-        refund_type="original_payment",
-        requires_receipt=True,
-        requires_original_packaging=True,
-        requires_unused=True,
-        restocking_fee_pct=0.0,
-        is_default=True,
-    )
-    pol_oak_default = ReturnPolicy(
-        shop_id=shop_oak.id,
-        title="Carry Gear 15-Day Standard Return",
-        return_days=15,
-        day_type="calendar",
-        inclusive_deadline=True,
-        timezone="America/New_York",
-        conditions="Unworn with hangtags attached and dust bag included. 5% restocking fee only on missing dust bags.",
-        refund_type="original_payment",
-        requires_receipt=True,
-        requires_original_packaging=True,
-        requires_unused=True,
-        restocking_fee_pct=0.0,
-        is_default=True,
-    )
-    pol_nordic_default = ReturnPolicy(
-        shop_id=shop_nordic.id,
-        title="Home Office 14-Business-Day Window",
-        return_days=14,
-        day_type="business",
-        inclusive_deadline=True,
-        timezone="Europe/London",
-        conditions="Return within 14 working days (Mon-Fri). Protective foam and receipt required.",
-        refund_type="original_payment",
-        requires_receipt=True,
-        requires_original_packaging=True,
-        requires_unused=True,
-        restocking_fee_pct=0.0,
-        is_default=True,
-    )
+    def make_policy(shop: Shop, title: str, return_days: int, tz: str, conditions: str, **extra) -> ReturnPolicy:
+        defaults = {
+            "shop_id": shop.id,
+            "title": title,
+            "return_days": return_days,
+            "day_type": "calendar",
+            "inclusive_deadline": True,
+            "timezone": tz,
+            "conditions": conditions,
+            "refund_type": "original_payment",
+            "requires_receipt": True,
+            "requires_original_packaging": True,
+            "requires_unused": True,
+            "restocking_fee_pct": 0.0,
+            "is_default": True,
+        }
+        defaults.update(extra)
+        return ReturnPolicy(**defaults)
+
+    pol_sound_default = make_policy(shop_sound, "Electronics 7-Day Window", 7, "Asia/Kolkata", "Device must be reset, scratch-free, and returned with original box, USB-C cable, and invoice.")
+    pol_sound_clearance = make_policy(shop_sound, "Clearance Accessories Final Sale", 0, "Asia/Kolkata", "Final sale clearance accessories are non-returnable unless defective on arrival.", product_id=prod_keycaps.id, refund_type="non_returnable", requires_original_packaging=False, is_default=False)
+    pol_stride_default = make_policy(shop_stride, "Footwear 10-Day Fit Guarantee", 10, "Asia/Kolkata", "Soles must be clean (indoor try-on only), original shoebox and tags intact.")
+    pol_oak_default = make_policy(shop_oak, "Carry Gear 15-Day Standard Return", 15, "America/New_York", "Unworn with hangtags attached and dust bag included. 5% restocking fee only on missing dust bags.")
+    pol_nordic_default = make_policy(shop_nordic, "Home Office 14-Business-Day Window", 14, "Europe/London", "Return within 14 working days (Mon-Fri). Protective foam and receipt required.", day_type="business")
     db.session.add_all(
         [pol_sound_default, pol_sound_clearance, pol_stride_default, pol_oak_default, pol_nordic_default]
     )
