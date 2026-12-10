@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% from "_macros.html" import sidebar_rail with context %}
+{% from "_macros.html" import sidebar_rail, timezone_options with context %}
 {% block title %}Register Purchase — ReturnWindow{% endblock %}
 
 {% block content %}
@@ -83,9 +83,7 @@
             <div class="form-group">
               <label for="custom-tz">Seller Timezone</label>
               <select id="custom-tz" name="custom_timezone">
-                {% for tz_val, tz_label in timezones %}
-                  <option value="{{ tz_val }}" {{ 'selected' if current_user.timezone == tz_val }}>{{ tz_label }}</option>
-                {% endfor %}
+                {{ timezone_options(timezones, current_user.timezone) }}
               </select>
             </div>
             <div class="form-group">

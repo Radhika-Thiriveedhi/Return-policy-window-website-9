@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% from "_macros.html" import sidebar_rail, status_badge, tracker_window_metrics with context %}
 {% block title %}Customer Dashboard — ReturnWindow{% endblock %}
 
 {% block content %}
@@ -62,16 +62,7 @@
                 </div>
                 {{ status_badge(r.overall_status, r.overall_label) }}
               </div>
-              <div class="tracker-metrics">
-                <div>
-                  <span class="tracker-metric-label">Return period</span>
-                  <span class="tracker-metric-value">{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</span>
-                </div>
-                <div>
-                  <span class="tracker-metric-label">Return deadline</span>
-                  <span class="tracker-metric-value">{{ format_short_date(r.deadline.deadline_date) }}</span>
-                </div>
-              </div>
+              <div class="tracker-metrics">{{ tracker_window_metrics(p, r) }}</div>
               <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
                 <strong style="color:var(--accent);font-size:.9rem;">{{ r.deadline.countdown_label }}</strong>
                 <div style="display:flex;gap:.45rem;">
@@ -111,14 +102,7 @@
               </div>
 
               <div class="tracker-metrics">
-                <div>
-                  <span class="tracker-metric-label">Return period</span>
-                  <span class="tracker-metric-value">{{ p.snapshot_return_days }} {{ p.snapshot_day_type }}d</span>
-                </div>
-                <div>
-                  <span class="tracker-metric-label">Return deadline</span>
-                  <span class="tracker-metric-value">{{ format_short_date(r.deadline.deadline_date) }}</span>
-                </div>
+                {{ tracker_window_metrics(p, r) }}
                 <div>
                   <span class="tracker-metric-label">Amount</span>
                   <span class="tracker-metric-value">{{ format_money(p.total_amount, p.currency) }}</span>
