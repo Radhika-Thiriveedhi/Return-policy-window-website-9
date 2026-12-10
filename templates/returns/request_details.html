@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% from "_macros.html" import history_timeline, sidebar_rail, status_badge with context %}
 {% block title %}Return Ticket {{ ticket.ticket_code }} — ReturnWindow{% endblock %}
 
 {% block content %}
@@ -77,21 +77,7 @@
 
       <section class="card">
         <h3 style="margin-bottom:.75rem;">Ticket Audit Log</h3>
-        {% if ticket.history_entries %}
-          <div class="timeline">
-            {% for h in ticket.history_entries %}
-              <div class="timeline-item">
-                <div style="display:flex;justify-content:space-between;gap:.5rem;">
-                  <strong>{{ h.action.replace('_', ' ').title() }}</strong>
-                  <span class="mono field-hint">{{ h.action_date.strftime('%b %d, %H:%M') }}</span>
-                </div>
-                <div class="field-hint">{{ h.details }}</div>
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <p class="page-sub">Waiting for seller review updates.</p>
-        {% endif %}
+        {{ history_timeline(ticket.history_entries, "Waiting for seller review updates.") }}
       </section>
     </div>
   </div>

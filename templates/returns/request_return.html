@@ -1,5 +1,5 @@
 ﻿{% extends "base.html" %}
-{% from "_macros.html" import sidebar_rail, status_badge with context %}
+{% from "_macros.html" import audit_checks_list, sidebar_rail, status_badge with context %}
 {% block title %}Request Return — {{ purchase.product.product_name }}{% endblock %}
 
 {% block content %}
@@ -26,15 +26,7 @@
 
       {% if not report.is_eligible %}
         <div class="audit-list" style="margin-bottom:1rem;">
-          {% for chk in report.checks %}
-            <div class="audit-row">
-              <span class="audit-icon {{ 'pass' if chk.passed else 'fail' }}">{{ '✓' if chk.passed else '!' }}</span>
-              <div>
-                <strong>{{ chk.label }}</strong>
-                <div class="field-hint">{{ chk.detail }}</div>
-              </div>
-            </div>
-          {% endfor %}
+          {{ audit_checks_list(report.checks) }}
         </div>
         <a class="btn btn-secondary" href="{{ url_for('customer.edit_purchase', purchase_id=purchase.id) }}">Update Condition or Proof</a>
       {% else %}
