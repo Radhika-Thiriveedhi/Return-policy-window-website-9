@@ -17,6 +17,7 @@ from models.shop import Shop
 from models.user import User
 from services.eligibility_service import evaluate_eligibility
 from utils.decorators import role_required
+from utils.validators import sanitize_csv_cell
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -240,19 +241,19 @@ def export_csv():
         rep = evaluate_eligibility(p)
         writer.writerow(
             [
-                p.reference_code,
-                p.customer.email if p.customer else "",
-                p.shop.shop_name if p.shop else "",
-                p.product.product_name if p.product else "",
+                sanitize_csv_cell(p.reference_code),
+                sanitize_csv_cell(p.customer.email if p.customer else ""),
+                sanitize_csv_cell(p.shop.shop_name if p.shop else ""),
+                sanitize_csv_cell(p.product.product_name if p.product else ""),
                 p.purchase_date.isoformat(),
                 p.snapshot_return_days,
-                p.snapshot_day_type,
+                sanitize_csv_cell(p.snapshot_day_type),
                 rep.deadline.deadline_date.isoformat(),
-                p.snapshot_timezone,
-                rep.overall_label,
-                f"{p.total_amount:.2f} {p.currency}",
-                f"{rep.estimated_refund_amount:.2f} {p.currency}",
-                rep.active_request_ticket or "None",
+                sanitize_csv_cell(p.snapshot_timezone),
+                sanitize_csv_cell(rep.overall_label),
+                sanitize_csv_cell(f"{p.total_amount:.2f} {p.currency}"),
+                sanitize_csv_cell(f"{rep.estimated_refund_amount:.2f} {p.currency}"),
+                sanitize_csv_cell(rep.active_request_ticket or "None"),
             ]
         )
 
