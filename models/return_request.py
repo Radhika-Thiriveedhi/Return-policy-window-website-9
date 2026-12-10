@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 RETURN_REASONS = (
     ("defective", "Defective or malfunctioning"),
@@ -26,7 +27,7 @@ RETURN_STATUSES = (
 )
 
 
-class ReturnRequest(db.Model):
+class ReturnRequest(MutableTimestampMixin, db.Model):
     """Customer-submitted return claim reviewed by a shop owner or admin."""
 
     __tablename__ = "return_requests"
@@ -49,17 +50,7 @@ class ReturnRequest(db.Model):
     reviewed_at = db.Column(db.DateTime(timezone=True), nullable=True)
     refund_amount = db.Column(db.Float, nullable=True)
 
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
-    updated_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     purchase = db.relationship("Purchase", back_populates="return_requests")
     customer = db.relationship("User", back_populates="return_requests", foreign_keys=[user_id])

@@ -5,9 +5,10 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from extensions import db
+from models.mixins import ActiveFlagMixin, TimestampMixin
 
 
-class Shop(db.Model):
+class Shop(ActiveFlagMixin, TimestampMixin, db.Model):
     """Seller storefront registered by a shop owner or logged by a customer."""
 
     __tablename__ = "shops"
@@ -23,12 +24,7 @@ class Shop(db.Model):
     category = db.Column(db.String(80), nullable=False, default="General Retail")
     default_timezone = db.Column(db.String(64), nullable=False, default="Asia/Kolkata")
     is_verified = db.Column(db.Boolean, nullable=False, default=True)
-    is_active = db.Column(db.Boolean, nullable=False, default=True)
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
+
 
     owner = db.relationship("User", back_populates="shops", foreign_keys=[owner_id])
     products = db.relationship(

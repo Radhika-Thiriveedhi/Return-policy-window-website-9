@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 ITEM_CONDITIONS = (
     ("unopened", "Unopened / factory sealed"),
@@ -15,7 +16,7 @@ ITEM_CONDITIONS = (
 )
 
 
-class Purchase(db.Model):
+class Purchase(MutableTimestampMixin, db.Model):
     """Customer purchase storing an immutable snapshot of the seller's policy."""
 
     __tablename__ = "purchases"
@@ -60,17 +61,7 @@ class Purchase(db.Model):
     snapshot_restocking_fee_pct = db.Column(db.Float, nullable=False, default=0.0)
     computed_deadline_date = db.Column(db.Date, nullable=False, index=True)
 
-    created_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-    )
-    updated_at = db.Column(
-        db.DateTime(timezone=True),
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     customer = db.relationship("User", back_populates="purchases")
     shop = db.relationship("Shop", back_populates="purchases")
