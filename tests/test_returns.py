@@ -248,3 +248,14 @@ def test_customer_cancel_return_ticket_and_duplicate_cancel_guard(ctx):
 
     second = client.post(f"/returns/cancel/{ticket.id}", follow_redirects=True)
     assert b"Only pending or under-review" in second.data
+
+
+
+def test_return_ticket_missing_id_and_foreign_user_blocked(ctx):
+    client = ctx["client"]
+    client.post("/auth/login", data={"email": "other@test.com", "password": "Secret123"})
+    assert client.get("/returns/details/999999").status_code == 404
+    t = ReturnRequest.query.first()
+    if t:
+        assert client.get(f"/returns/details/{t.id}").status_code == 403
+        assert client.post(f"/returns/cancel/{t.id}").status_code == 403
