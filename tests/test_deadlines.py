@@ -144,3 +144,20 @@ def test_policy_edit_does_not_mutate_existing_purchase_snapshot():
         assert reloaded.computed_deadline_date == date(2026, 12, 16)
         db.session.remove()
         db.drop_all()
+
+
+
+def test_invalid_timezone_falls_back_cleanly_and_urgency_buckets():
+    from services.deadline_service import classify_urgency_bucket, evaluate_deadline
+
+    res = evaluate_deadline(
+        purchase_date=date(2026, 12, 1),
+        return_days=5,
+        timezone_name="Invalid/Timezone",
+        as_of=date(2026, 12, 2),
+    )
+    assert res.timezone_name == "UTC"
+    assert classify_urgency_bucket(1, True) == "critical"
+    assert classify_urgency_bucket(3, True) == "soon"
+    assert classify_urgency_bucket(6, True) == "safe"
+    assert classify_urgency_bucket(0, False) == "expired"
