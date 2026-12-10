@@ -64,3 +64,14 @@ def is_allowed_file(filename: str | None, allowed_extensions: set[str]) -> bool:
         return False
     ext = filename.rsplit(".", 1)[1].lower()
     return ext in allowed_extensions
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Escape spreadsheet formula trigger characters (=, +, -, @, tab, CR) cleanly."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
