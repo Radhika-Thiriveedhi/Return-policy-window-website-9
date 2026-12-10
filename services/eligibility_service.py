@@ -238,7 +238,7 @@ def evaluate_eligibility(
 
 
 def summarize_purchase_windows(purchases: list, expiring_soon_days: int = 3) -> dict:
-    """Aggregate window health counts across a customer's registered purchases."""
+    """Compute eligible, expiring-soon, expired, and active-ticket counts for a list of purchases."""
     summary = {"total": len(purchases), "eligible": 0, "expiring_soon": 0, "expired": 0, "active_tickets": 0}
     for purchase in purchases:
         rep = evaluate_eligibility(purchase, expiring_soon_days=expiring_soon_days)
