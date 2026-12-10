@@ -64,3 +64,11 @@ def test_admin_csv_export_neutralizes_injected_seller_formula(seeded_client, see
     res = seeded_client.get("/admin/reports/export.csv")
     assert res.status_code == 200
     assert b"'=CMD('calc')" in res.data
+
+
+
+def test_sanitize_csv_cell_prefixes_tab_and_cr():
+    from utils.validators import sanitize_csv_cell
+
+    assert sanitize_csv_cell("\t=1+1") == "'\t=1+1"
+    assert sanitize_csv_cell("\r@SUM(A1)") == "'\r@SUM(A1)"
