@@ -280,3 +280,26 @@ def admin_overview_api():
             "policies": get_policy_adoption_summary(),
         }
     )
+
+
+
+@admin_bp.route("/api/shops")
+@role_required("admin")
+def admin_shops_api():
+    """Return directory of registered storefronts and verification flags for moderation."""
+    shops_list = Shop.query.order_by(Shop.shop_name.asc()).all()
+    return jsonify(
+        {
+            "count": len(shops_list),
+            "shops": [
+                {
+                    "id": s.id,
+                    "shop_name": s.shop_name,
+                    "category": s.category,
+                    "is_verified": s.is_verified,
+                    "is_active": s.is_active,
+                }
+                for s in shops_list
+            ],
+        }
+    )
