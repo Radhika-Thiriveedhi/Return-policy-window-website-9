@@ -31,3 +31,21 @@ def test_deadline_notification_sync_idempotent_and_mark_read(seeded_client, seed
     with seeded_app.app_context():
         user = User.query.filter_by(email="ananya.sharma@example.com").first()
         assert unread_notification_count(user.id) == 0
+
+
+
+def test_mark_other_user_notification_does_not_mutate_state(seeded_client, seeded_app):
+    from extensions import db
+
+    with seeded_app.app_context():
+        ananya = User.query.filter_by(email="ananya.sharma@example.com").first()
+        n = Notification.query.filter_by(user_id=ananya.id).first()
+        n.is_read = False
+        db.session.commit()
+        nid = n.id
+
+    login_as(seeded_client, "marcus.chen@example.com", "Customer@123")
+    res = seeded_client.post(f"/customer/notifications/{nid}/read")
+    assert res.status_code == 302
+    with seeded_app.app_context():
+        assert Notification.query.filter_by(id=nid).first().is_read is False
