@@ -34,3 +34,15 @@ def test_purchase_js_contains_zero_innerhtml_sinks():
     js_text = Path("static/js/purchase.js").read_text(encoding="utf-8")
     assert ".innerHTML" not in js_text
     assert "replaceChildren" in js_text
+
+
+
+def test_sanitize_csv_cell_neutralizes_formulas():
+    from utils.validators import sanitize_csv_cell
+
+    assert sanitize_csv_cell("=HYPERLINK('http://evil')") == "'=HYPERLINK('http://evil')"
+    assert sanitize_csv_cell("+CMD()") == "'+CMD()"
+    assert sanitize_csv_cell("-10") == "'-10"
+    assert sanitize_csv_cell("@SUM") == "'@SUM"
+    assert sanitize_csv_cell("Normal Seller") == "Normal Seller"
+    assert sanitize_csv_cell(None) == ""
