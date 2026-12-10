@@ -134,3 +134,39 @@ def test_duplicate_return_request_blocks_second_eligibility():
         assert rep.overall_status == "return_submitted"
         db.session.remove()
         db.drop_all()
+
+
+
+def test_used_condition_and_missing_packaging_trigger_policy_failures():
+    from types import SimpleNamespace
+    from datetime import date
+    from services.eligibility_service import evaluate_eligibility
+
+    purchase = SimpleNamespace(
+        id=1,
+        purchase_date=date.today(),
+        snapshot_return_days=14,
+        snapshot_day_type="calendar",
+        snapshot_inclusive_deadline=True,
+        snapshot_timezone="Asia/Kolkata",
+        snapshot_refund_type="original_payment",
+        snapshot_requires_receipt=True,
+        snapshot_requires_original_packaging=True,
+        snapshot_requires_unused=True,
+        snapshot_restocking_fee_pct=15.0,
+        price=100.0,
+        quantity=2,
+        currency="USD",
+        total_amount=200.0,
+        item_condition="used",
+        has_original_packaging=False,
+        tags_intact=False,
+        is_damaged_or_defective=False,
+        invoice_filename=None,
+        order_number=None,
+        active_return_request=None,
+    )
+    rep = evaluate_eligibility(purchase)
+    assert rep.is_eligible is False
+    assert rep.restocking_fee_amount == 30.0
+    assert rep.estimated_refund_amount == 170.0
