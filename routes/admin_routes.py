@@ -6,7 +6,7 @@ import csv
 from collections import Counter
 from io import StringIO
 
-from flask import Blueprint, Response, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, Response, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -16,6 +16,7 @@ from models.return_request import ReturnRequest
 from models.shop import Shop
 from models.user import User
 from services.eligibility_service import evaluate_eligibility
+from services.policy_service import get_policy_adoption_summary
 from utils.decorators import role_required
 from utils.validators import sanitize_csv_cell
 
@@ -262,4 +263,43 @@ def export_csv():
         csv_bytes,
         mimetype="text/csv",
         headers={"Content-Disposition": "attachment; filename=returnwindow-platform-report.csv"},
+    )
+
+
+
+@admin_bp.route("/api/overview")
+@role_required("admin")
+def admin_overview_api():
+    """Expose admin governance counts and policy adoption metrics as JSON."""
+    return jsonify(
+        {
+            "users": User.query.count(),
+            "shops": Shop.query.count(),
+            "purchases": Purchase.query.count(),
+            "return_requests": ReturnRequest.query.count(),
+            "policies": get_policy_adoption_summary(),
+        }
+    )
+
+
+
+@admin_bp.route("/api/shops")
+@role_required("admin")
+def admin_shops_api():
+    """Return directory of registered storefronts and verification flags for moderation."""
+    shops_list = Shop.query.order_by(Shop.shop_name.asc()).all()
+    return jsonify(
+        {
+            "count": len(shops_list),
+            "shops": [
+                {
+                    "id": s.id,
+                    "shop_name": s.shop_name,
+                    "category": s.category,
+                    "is_verified": s.is_verified,
+                    "is_active": s.is_active,
+                }
+                for s in shops_list
+            ],
+        }
     )
