@@ -1,4 +1,4 @@
-"""Flask application factory and entrypoint for ReturnWindow."""
+"""Flask application factory, security middleware, and blueprint entrypoint for ReturnWindow."""
 
 from __future__ import annotations
 
