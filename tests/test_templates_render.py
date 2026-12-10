@@ -33,3 +33,14 @@ def test_all_customer_macro_templates_render_200(seeded_client, seeded_app):
         assert seeded_client.get(url).status_code == 200
     if tid:
         assert seeded_client.get(f"/returns/details/{tid}").status_code == 200
+
+
+
+def test_shop_and_admin_portals_render_200(seeded_client):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    for url in ("/shop/dashboard", "/shop/profile", "/shop/products", "/shop/products/add", "/shop/policies", "/shop/policies/add", "/shop/return-requests"):
+        assert seeded_client.get(url).status_code == 200
+
+    login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
+    for url in ("/admin/dashboard", "/admin/users", "/admin/shops", "/admin/policies", "/admin/purchases", "/admin/reports"):
+        assert seeded_client.get(url).status_code == 200
