@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from extensions import db
@@ -409,3 +409,46 @@ def review_return_request(request_id: int):
     db.session.commit()
     flash(f"Ticket {ticket.ticket_code} updated to {new_status.replace('_', ' ')}.", "success")
     return redirect(url_for("shop.return_requests"))
+
+
+
+@shop_bp.route("/api/overview")
+@role_required("shop_owner")
+def shop_overview_api():
+    """Return merchant storefront metrics over JSON."""
+    shop = _get_or_create_owner_shop()
+    return jsonify(
+        {
+            "shop_id": shop.id,
+            "shop_name": shop.shop_name,
+            "products": Product.query.filter_by(shop_id=shop.id, is_active=True).count(),
+            "policies": ReturnPolicy.query.filter_by(shop_id=shop.id, is_active=True).count(),
+            "pending_requests": ReturnRequest.query.filter_by(shop_id=shop.id, status="pending").count(),
+        }
+    )
+
+
+
+@shop_bp.route("/api/policies")
+@role_required("shop_owner")
+def shop_policies_api():
+    """Return active and archived policies owned by the signed-in merchant."""
+    shop = _get_or_create_owner_shop()
+    items = ReturnPolicy.query.filter_by(shop_id=shop.id).order_by(ReturnPolicy.is_default.desc()).all()
+    return jsonify(
+        {
+            "count": len(items),
+            "policies": [
+                {
+                    "id": pol.id,
+                    "title": pol.title,
+                    "return_days": pol.return_days,
+                    "day_type": pol.day_type,
+                    "version": pol.version,
+                    "is_default": pol.is_default,
+                    "is_active": pol.is_active,
+                }
+                for pol in items
+            ],
+        }
+    )
