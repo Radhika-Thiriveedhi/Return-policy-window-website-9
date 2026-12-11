@@ -15,3 +15,11 @@ def test_formatting_and_display_helpers():
     assert truncate_label("Very long merchant description string", 15).endswith("…")
     assert mask_email_address("ananya@example.com") == "an***@example.com"
     assert mask_email_address("bad") == ""
+
+
+
+def test_truncate_label_and_currency_fallbacks():
+    assert truncate_label(None, 10) == ""
+    assert truncate_label("Abc", 2) == "A…"
+    assert format_money(10, "UNKNOWN") == "$10.00"
+    assert mask_email_address("a@b.io") == "a***@b.io"
