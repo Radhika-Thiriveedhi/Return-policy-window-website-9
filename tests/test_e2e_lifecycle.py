@@ -121,3 +121,12 @@ def test_e2e_custom_external_seller_add_and_eligibility_api(seeded_client, seede
 
     api_res = seeded_client.get(f"/returns/api/eligibility-check/{pid}")
     assert api_res.status_code == 200 and api_res.get_json()["is_eligible"] is True
+
+
+
+def test_e2e_public_simulator_reflects_business_day_calculation(seeded_client):
+    sim = seeded_client.post(
+        "/api/simulate-deadline",
+        json={"purchase_date": "2026-12-04", "return_days": 2, "day_type": "business"},
+    )
+    assert sim.status_code == 200 and sim.get_json()["deadline_date"] == "2026-12-08"
