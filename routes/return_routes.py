@@ -237,3 +237,17 @@ def my_tickets_api():
             ],
         }
     )
+
+
+
+@return_bp.route("/api/eligibility-check/<int:purchase_id>")
+@role_required("customer")
+def eligibility_check_api(purchase_id: int):
+    """Return real-time five-point eligibility audit report JSON for a customer's purchase."""
+    purchase = db.session.get(Purchase, purchase_id)
+    if purchase is None:
+        abort(404)
+    if purchase.user_id != current_user.id:
+        abort(403)
+    report = evaluate_eligibility(purchase, expiring_soon_days=current_user.alert_lead_days)
+    return jsonify(report.to_dict())
