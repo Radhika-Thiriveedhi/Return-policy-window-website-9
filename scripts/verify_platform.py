@@ -37,6 +37,7 @@ def run_smoke_verification() -> dict[str, int]:
     assert login.status_code == 200
     assert client.get("/admin/api/overview").status_code == 200
     assert client.get("/admin/reports/export.csv").status_code == 200
+    assert client.get("/admin/api/requests-breakdown").status_code == 200
     return stats
 
 
