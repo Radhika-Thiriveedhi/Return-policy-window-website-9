@@ -29,3 +29,27 @@ def test_customer_digest_and_protection_score_apis(seeded_client):
 
     prot = seeded_client.get("/customer/api/protection-score")
     assert prot.status_code == 200 and "tier" in prot.get_json()
+
+
+
+def test_return_ticket_details_api_ownership_and_404(seeded_client, seeded_app):
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    with seeded_app.app_context():
+        uid = User.query.filter_by(email="ananya.sharma@example.com").first().id
+        ticket = ReturnRequest.query.filter_by(user_id=uid).first()
+        tid = ticket.id
+
+    ok = seeded_client.get(f"/returns/api/ticket/{tid}")
+    assert ok.status_code == 200 and ok.get_json()["id"] == tid
+    assert seeded_client.get("/returns/api/ticket/999999").status_code == 404
+
+    login_as(seeded_client, "marcus.chen@example.com", "Customer@123")
+    assert seeded_client.get(f"/returns/api/ticket/{tid}").status_code == 403
+
+
+
+def test_format_currency_total_with_none_and_decimals():
+    from utils.helpers import format_currency_total
+
+    assert format_currency_total([10.5, None, 4.5], "USD") == "$15.00"
+    assert format_currency_total([], "INR") == "₹0.00"
