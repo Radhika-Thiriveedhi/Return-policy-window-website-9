@@ -43,3 +43,19 @@ def test_cross_customer_purchase_isolation_and_delete_guard(seeded_client, seede
     assert seeded_client.get(f"/customer/purchase/{other_id}").status_code == 403
     assert seeded_client.get(f"/customer/purchase/{other_id}/summary.pdf").status_code == 403
     assert seeded_client.post(f"/customer/purchase/{other_id}/delete").status_code == 403
+
+
+
+def test_customer_cannot_delete_purchase_with_active_return_request(seeded_client, seeded_app):
+    from models.return_request import ReturnRequest
+
+    with seeded_app.app_context():
+        t = ReturnRequest.query.filter(ReturnRequest.status.in_(["pending", "under_review"])).first()
+        pid = t.purchase_id
+        email = t.customer.email
+
+    login_as(seeded_client, email, "Customer@123")
+    res = seeded_client.post(f"/customer/purchase/{pid}/delete", follow_redirects=True)
+    assert res.status_code == 200
+    with seeded_app.app_context():
+        assert Purchase.query.filter_by(id=pid).first() is not None
