@@ -218,7 +218,7 @@ def classify_urgency_bucket(days_remaining: int, within_window: bool) -> str:
 
 
 def compute_business_days_between(start_date: date, end_date: date) -> int:
-    """Count weekday business days strictly after start_date up to end_date (0 if end <= start)."""
+    """Count Mon-Fri business days elapsed between start_date and end_date."""
     if end_date <= start_date:
         return 0
     count = 0
