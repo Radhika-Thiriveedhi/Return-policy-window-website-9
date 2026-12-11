@@ -298,3 +298,14 @@ def summarize_refund_payouts(requests_list: list) -> dict:
     total_refunded = round(sum(float(getattr(r, "refund_amount", 0.0) or 0.0) for r in approved), 2)
     rate = _pct_ratio(len(approved), total)
     return {"total_requests": total, "approved_or_refunded": len(approved), "total_payout": total_refunded, "approval_rate_pct": rate}
+
+
+
+def compute_buyer_protection_score(purchases: list) -> dict:
+    """Score a buyer's overall proof completeness and active-window readiness (0-100)."""
+    if not purchases:
+        return {"purchases": 0, "with_proof": 0, "score": 0, "tier": "Starter"}
+    with_proof = sum(1 for p in purchases if p.invoice_filename or (p.order_number and p.order_number.strip()))
+    proof_pct = round((with_proof / len(purchases)) * 100.0, 1)
+    tier = "Protected" if proof_pct >= 75.0 else "Standard"
+    return {"purchases": len(purchases), "with_proof": with_proof, "score": int(proof_pct), "tier": tier}
