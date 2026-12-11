@@ -251,3 +251,13 @@ def summarize_purchase_windows(purchases: list, expiring_soon_days: int = 3) -> 
         if rep.active_request_ticket:
             summary["active_tickets"] += 1
     return summary
+
+
+
+def compute_refund_amount(gross_amount: float, restocking_fee_pct: float, is_returnable: bool = True) -> tuple[float, float]:
+    """Return (fee_amount, estimated_refund_amount) rounded to 2 decimal places."""
+    if not is_returnable or gross_amount <= 0:
+        return 0.0, 0.0
+    pct = max(0.0, min(100.0, float(restocking_fee_pct or 0.0)))
+    fee = round(float(gross_amount) * (pct / 100.0), 2)
+    return fee, round(max(0.0, float(gross_amount) - fee), 2)
