@@ -283,3 +283,13 @@ def get_shop_request_breakdown(shop_requests: list) -> dict[str, int]:
         key = getattr(req, "status", "pending") or "pending"
         breakdown[key] = breakdown.get(key, 0) + 1
     return breakdown
+
+
+
+def summarize_refund_payouts(requests_list: list) -> dict:
+    """Aggregate merchant payout totals and approval rate percentage across return claims."""
+    total = len(requests_list)
+    approved = [r for r in requests_list if getattr(r, "status", "") in ("approved", "refunded")]
+    total_refunded = round(sum(float(getattr(r, "refund_amount", 0.0) or 0.0) for r in approved), 2)
+    rate = round((len(approved) / total) * 100.0, 1) if total else 0.0
+    return {"total_requests": total, "approved_or_refunded": len(approved), "total_payout": total_refunded, "approval_rate_pct": rate}
