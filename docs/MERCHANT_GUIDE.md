@@ -12,3 +12,4 @@
 - `GET /shop/api/refund-metrics` — Approval rate percentage and total refunded payouts.
 
 - Catalog, refund-metrics, and date guardrails verified with pytest.
+- Verified across seeded seller catalogs (`SoundCraft`, `StrideGear`, `Oak&Pack`, `NordicHome`).
