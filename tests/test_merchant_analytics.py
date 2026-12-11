@@ -1,4 +1,4 @@
-"""Regression tests for merchant catalog, payout analytics, APIs, and date guards."""
+"""Comprehensive tests for merchant catalog breakdowns, payout ratios, APIs, and date boundaries."""
 from datetime import date, timedelta
 
 from models import ReturnRequest, Shop
