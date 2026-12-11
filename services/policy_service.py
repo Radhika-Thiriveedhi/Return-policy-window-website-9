@@ -229,3 +229,17 @@ def get_policy_adoption_summary() -> dict:
         "default_policies": sum(1 for p in active if p.is_default),
         "product_specific": sum(1 for p in active if p.product_id is not None),
     }
+
+
+
+def validate_policy_parameters(return_days: int, day_type: str, refund_type: str, restocking_fee_pct: float = 0.0) -> tuple[bool, str]:
+    """Validate core policy parameters before persistence."""
+    if return_days < 0 or return_days > 365:
+        return False, "Return window days must be between 0 and 365."
+    if day_type not in ("calendar", "business"):
+        return False, "Day type must be calendar or business."
+    if refund_type not in ("original_payment", "store_credit", "exchange_only", "non_returnable"):
+        return False, "Unsupported refund type."
+    if restocking_fee_pct < 0.0 or restocking_fee_pct > 100.0:
+        return False, "Restocking fee percentage must be between 0 and 100."
+    return True, ""
