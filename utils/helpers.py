@@ -91,3 +91,10 @@ def mask_email_address(email: str | None) -> str:
     local, domain = email.split("@", 1)
     prefix = local[:2] if len(local) >= 2 else local[:1]
     return f"{prefix}***@{domain}"
+
+
+
+def format_currency_total(values: list[float | int | None], currency: str = "USD") -> str:
+    """Aggregate optional numeric values safely and return formatted currency string."""
+    total = sum(float(v or 0.0) for v in (values or []))
+    return format_money(total, currency)
