@@ -91,3 +91,13 @@ def slugify_text(raw_text: str | None) -> str:
     """Convert display names into lowercase hyphen-separated slugs."""
     cleaned = re.sub(r"[^a-z0-9]+", "-", (raw_text or "").strip().lower())
     return cleaned.strip("-") or "item"
+
+
+
+def is_past_or_today_iso(raw_date: str | None, reference_date: date | None = None) -> bool:
+    """Confirm an ISO YYYY-MM-DD purchase date is valid and not in the future."""
+    parsed = parse_iso_date(raw_date)
+    if parsed is None:
+        return False
+    ref = reference_date or date.today()
+    return parsed <= ref
