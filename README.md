@@ -22,3 +22,8 @@ python scripts/check_quality.py
 python scripts/verify_platform.py
 pytest -v
 ```
+
+## Default Seeded Accounts (Local Development)
+- Admin: `admin@returnwindow.app` / `Admin@123`
+- Shop Owner: `owner@soundcraft.shop` / `ShopOwner@123`
+- Customer: `ananya.sharma@example.com` / `Customer@123`
