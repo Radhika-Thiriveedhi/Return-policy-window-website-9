@@ -233,7 +233,7 @@ def get_policy_adoption_summary() -> dict:
 
 
 def validate_policy_parameters(return_days: int, day_type: str, refund_type: str, restocking_fee_pct: float = 0.0) -> tuple[bool, str]:
-    """Validate core policy parameters before persistence."""
+    """Validate return days (0..365), day_type, refund_type, and fee bounds."""
     if return_days < 0 or return_days > 365:
         return False, "Return window days must be between 0 and 365."
     if day_type not in ("calendar", "business"):
