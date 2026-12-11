@@ -247,7 +247,7 @@ def validate_policy_parameters(return_days: int, day_type: str, refund_type: str
 
 
 def list_shop_policies_sorted(shop_id: int) -> list[ReturnPolicy]:
-    """Return all return policies for a shop ordered with active defaults first."""
+    """List shop policies sorted by default flag, active state, and newest version."""
     return (
         ReturnPolicy.query.filter_by(shop_id=shop_id)
         .order_by(ReturnPolicy.is_default.desc(), ReturnPolicy.is_active.desc(), ReturnPolicy.version.desc())
