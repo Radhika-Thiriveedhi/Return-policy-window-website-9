@@ -309,6 +309,6 @@ def admin_shops_api():
 @admin_bp.route("/api/requests-breakdown")
 @role_required("admin")
 def admin_requests_breakdown_api():
-    """Return global platform return ticket counts grouped by status."""
+    """Expose platform-wide return request counts by status for admins."""
     all_reqs = ReturnRequest.query.all()
     return jsonify({"total": len(all_reqs), "by_status": get_shop_request_breakdown(all_reqs)})
