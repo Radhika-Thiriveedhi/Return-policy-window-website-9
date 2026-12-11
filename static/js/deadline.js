@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
           : `Strict cutoff before 00:00 on ${data.deadline_date} (${data.timezone_name})`;
       }
     } catch (_err) {
-      // Fallback gracefully if offline
+      if (countdownEl) countdownEl.textContent = "Offline — recalculates when reconnected";
     }
   };
 
