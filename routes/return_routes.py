@@ -251,3 +251,31 @@ def eligibility_check_api(purchase_id: int):
         abort(403)
     report = evaluate_eligibility(purchase, expiring_soon_days=current_user.alert_lead_days)
     return jsonify(report.to_dict())
+
+
+
+@return_bp.route("/api/ticket/<int:request_id>")
+@login_required
+def ticket_details_api(request_id: int):
+    """Return role-authorized JSON details for a single return request ticket."""
+    ticket = db.session.get(ReturnRequest, request_id)
+    if ticket is None:
+        abort(404)
+    allowed = (
+        current_user.is_admin
+        or ticket.user_id == current_user.id
+        or (ticket.shop and ticket.shop.owner_id == current_user.id)
+    )
+    if not allowed:
+        abort(403)
+    return jsonify(
+        {
+            "id": ticket.id,
+            "ticket_code": ticket.ticket_code,
+            "status": ticket.status,
+            "reason": ticket.reason,
+            "requested_resolution": ticket.requested_resolution,
+            "refund_amount": ticket.refund_amount,
+            "purchase_id": ticket.purchase_id,
+        }
+    )
