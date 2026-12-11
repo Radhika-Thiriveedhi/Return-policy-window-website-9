@@ -27,3 +27,5 @@ pytest -v
 - Admin: `admin@returnwindow.app` / `Admin@123`
 - Shop Owner: `owner@soundcraft.shop` / `ShopOwner@123`
 - Customer: `ananya.sharma@example.com` / `Customer@123`
+
+- Zero multi-line code or HTML duplication enforced via modular mixins and Jinja2 macros.
