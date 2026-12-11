@@ -18,6 +18,7 @@ from routes.customer_routes import customer_bp
 from routes.return_routes import return_bp
 from routes.shop_routes import shop_bp
 from services.deadline_service import evaluate_deadline
+from services.policy_service import get_policy_adoption_summary
 from utils.helpers import TIMEZONE_CHOICES
 from utils.validators import parse_iso_date, parse_positive_int
 
@@ -128,3 +129,12 @@ def platform_overview_api():
             "open_return_requests": ReturnRequest.query.filter(ReturnRequest.status.in_(["pending", "under_review"])).count(),
         }
     )
+
+
+
+@public_bp.route("/api/policies/public-stats")
+def public_policy_stats_api():
+    """Return aggregated public policy distribution statistics without sensitive user data."""
+    data = get_policy_adoption_summary()
+    data["status"] = "ok"
+    return jsonify(data)
