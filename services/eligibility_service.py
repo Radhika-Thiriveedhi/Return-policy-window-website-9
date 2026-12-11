@@ -273,3 +273,13 @@ def list_expiring_soon_purchases(purchases: list, expiring_soon_days: int = 3) -
             matched.append((rep.deadline.days_remaining, p))
     matched.sort(key=lambda item: item[0])
     return [item[1] for item in matched]
+
+
+
+def get_shop_request_breakdown(shop_requests: list) -> dict[str, int]:
+    """Aggregate merchant or platform return ticket counts across lifecycle states."""
+    breakdown = {"pending": 0, "under_review": 0, "approved": 0, "rejected": 0, "refunded": 0, "cancelled": 0}
+    for req in shop_requests:
+        key = getattr(req, "status", "pending") or "pending"
+        breakdown[key] = breakdown.get(key, 0) + 1
+    return breakdown
