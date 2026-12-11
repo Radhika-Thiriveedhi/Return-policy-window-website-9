@@ -35,3 +35,26 @@ def test_customer_shop_return_and_admin_json_apis(seeded_client):
     login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
     assert seeded_client.get("/admin/api/overview").get_json()["users"] >= 7
     assert seeded_client.get("/admin/api/shops").get_json()["count"] >= 4
+
+
+
+def test_phase2_diagnostic_apis_and_permissions(seeded_client, seeded_app):
+    from models.purchase import Purchase
+    from models.user import User
+
+    pub_stats = seeded_client.get("/api/policies/public-stats")
+    assert pub_stats.status_code == 200 and pub_stats.get_json()["status"] == "ok"
+
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    nc = seeded_client.get("/customer/api/notifications-count")
+    assert nc.status_code == 200 and "unread" in nc.get_json()
+    assert seeded_client.get("/shop/api/requests-summary").status_code == 403
+    assert seeded_client.get("/admin/api/requests-breakdown").status_code == 403
+
+    with seeded_app.app_context():
+        uid = User.query.filter_by(email="ananya.sharma@example.com").first().id
+        pid = Purchase.query.filter_by(user_id=uid).first().id
+
+    elig = seeded_client.get(f"/returns/api/eligibility-check/{pid}")
+    assert elig.status_code == 200 and "checks" in elig.get_json()
+    assert seeded_client.get("/returns/api/eligibility-check/999999").status_code == 404
