@@ -13,6 +13,7 @@ from models.purchase import Purchase
 from models.return_policy import DAY_TYPES, REFUND_TYPES, ReturnPolicy
 from models.return_request import ReturnRequest
 from models.shop import Shop
+from services.eligibility_service import get_shop_request_breakdown
 from services.notification_service import create_notification, record_history
 from services.policy_service import create_policy, update_policy
 from utils.decorators import role_required
@@ -442,3 +443,13 @@ def shop_policies_api():
             ],
         }
     )
+
+
+
+@shop_bp.route("/api/requests-summary")
+@role_required("shop_owner")
+def shop_requests_summary_api():
+    """Return JSON return-ticket status counts scoped to the merchant shop."""
+    shop = _get_or_create_owner_shop()
+    reqs = ReturnRequest.query.filter_by(shop_id=shop.id).all()
+    return jsonify({"shop_id": shop.id, "total": len(reqs), "by_status": get_shop_request_breakdown(reqs)})
