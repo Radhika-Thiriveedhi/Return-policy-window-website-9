@@ -14,9 +14,9 @@ from models.purchase import ITEM_CONDITIONS, Purchase
 from models.return_request import ReturnHistory
 from models.shop import Shop
 from services.deadline_service import calculate_deadline_date
-from services.eligibility_service import evaluate_eligibility, summarize_purchase_windows
+from services.eligibility_service import compute_buyer_protection_score, evaluate_eligibility, summarize_purchase_windows
 from services.invoice_service import build_eligibility_pdf, remove_uploaded_file, save_uploaded_file
-from services.notification_service import get_notification_summary, record_history, sync_customer_deadline_notifications
+from services.notification_service import build_customer_digest_items, get_notification_summary, record_history, sync_customer_deadline_notifications
 from services.policy_service import (
     compute_snapshot_deadline,
     ensure_custom_shop_product_policy,
@@ -738,5 +738,25 @@ def customer_purchases_api():
 def customer_notifications_count_api():
     """Return unread, read, and total notifications JSON for the signed-in customer."""
     payload = get_notification_summary(current_user.id)
+    payload["user_id"] = current_user.id
+    return jsonify(payload)
+
+
+
+@customer_bp.route("/api/digest")
+@role_required("customer")
+def customer_digest_api():
+    """Return soonest-expiring open return deadlines for the signed-in buyer."""
+    items = build_customer_digest_items(current_user)
+    return jsonify({"count": len(items), "items": items})
+
+
+
+@customer_bp.route("/api/protection-score")
+@role_required("customer")
+def customer_protection_score_api():
+    """Return buyer receipt & proof completeness score JSON."""
+    purchases = Purchase.query.filter_by(user_id=current_user.id).all()
+    payload = compute_buyer_protection_score(purchases)
     payload["user_id"] = current_user.id
     return jsonify(payload)
