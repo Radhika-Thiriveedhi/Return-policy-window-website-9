@@ -134,3 +134,27 @@ def get_notification_summary(user_id: int) -> dict[str, int]:
     total = Notification.query.filter_by(user_id=user_id).count()
     unread = unread_notification_count(user_id)
     return {"total": total, "unread": unread, "read": max(0, total - unread)}
+
+
+
+def build_customer_digest_items(user, limit: int = 5) -> list[dict]:
+    """Build soonest-first open return deadline digest cards for a buyer."""
+    lead_days = max(1, int(getattr(user, "alert_lead_days", 3) or 3))
+    digest = []
+    for p in getattr(user, "purchases", []):
+        if p.active_return_request is not None:
+            continue
+        dl = evaluate_purchase_deadline(p, expiring_soon_days=lead_days)
+        if dl.is_returnable and dl.is_within_window:
+            digest.append(
+                {
+                    "purchase_id": p.id,
+                    "reference_code": p.reference_code,
+                    "product_name": p.product.product_name if p.product else "",
+                    "days_remaining": dl.days_remaining,
+                    "deadline_date": dl.deadline_date.isoformat(),
+                    "status": dl.window_status,
+                }
+            )
+    digest.sort(key=lambda item: item["days_remaining"])
+    return digest[: max(1, min(limit, 25))]
