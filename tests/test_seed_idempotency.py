@@ -27,3 +27,10 @@ def test_seeded_shops_each_have_default_policy(seeded_app):
         for shop in Shop.query.all():
             defaults = ReturnPolicy.query.filter_by(shop_id=shop.id, is_default=True).count()
             assert defaults >= 1
+
+
+
+def test_seeded_purchases_have_locked_snapshots(seeded_app):
+    with seeded_app.app_context():
+        for p in Purchase.query.all():
+            assert p.computed_deadline_date is not None and p.snapshot_policy_title != ""
