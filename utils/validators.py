@@ -95,7 +95,7 @@ def slugify_text(raw_text: str | None) -> str:
 
 
 def is_past_or_today_iso(raw_date: str | None, reference_date: date | None = None) -> bool:
-    """Confirm an ISO YYYY-MM-DD purchase date is valid and not in the future."""
+    """Validate YYYY-MM-DD string represents today or a past purchase date."""
     parsed = parse_iso_date(raw_date)
     if parsed is None:
         return False
