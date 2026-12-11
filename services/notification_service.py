@@ -126,3 +126,11 @@ def sync_customer_deadline_notifications(
 
 def unread_notification_count(user_id: int) -> int:
     return Notification.query.filter_by(user_id=user_id, is_read=False).count()
+
+
+
+def get_notification_summary(user_id: int) -> dict[str, int]:
+    """Return total, unread, and read notification counts for a user ID."""
+    total = Notification.query.filter_by(user_id=user_id).count()
+    unread = unread_notification_count(user_id)
+    return {"total": total, "unread": unread, "read": max(0, total - unread)}
