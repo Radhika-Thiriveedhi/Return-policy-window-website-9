@@ -24,3 +24,32 @@ def test_compute_refund_amount_and_policy_parameter_validation():
     assert validate_policy_parameters(14, "lunar", "original_payment")[0] is False
     assert validate_policy_parameters(14, "calendar", "crypto")[0] is False
     assert validate_policy_parameters(14, "calendar", "store_credit", 150.0)[0] is False
+
+
+
+def test_expiring_purchases_sorted_and_shop_breakdown(seeded_app):
+    from models import Purchase, ReturnRequest, Shop
+
+    with seeded_app.app_context():
+        all_p = Purchase.query.all()
+        expiring = list_expiring_soon_purchases(all_p, expiring_soon_days=3)
+        assert isinstance(expiring, list)
+
+        reqs = ReturnRequest.query.all()
+        breakdown = get_shop_request_breakdown(reqs)
+        assert sum(breakdown.values()) == len(reqs)
+
+        shop = Shop.query.first()
+        sorted_pols = list_shop_policies_sorted(shop.id)
+        assert len(sorted_pols) >= 1 and sorted_pols[0].is_default is True
+
+
+
+def test_notification_summary_consistency(seeded_app):
+    from models import User
+    from services.notification_service import get_notification_summary
+
+    with seeded_app.app_context():
+        user = User.query.filter_by(email="ananya.sharma@example.com").first()
+        summary = get_notification_summary(user.id)
+        assert summary["total"] == summary["unread"] + summary["read"]
