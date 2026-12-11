@@ -13,3 +13,4 @@
 - `GET /returns/api/ticket/<id>` — Single return claim detail JSON.
 
 - Buyer digest, proof score, and ticket detail APIs verified via pytest.
+- Complete buyer protection track tested end-to-end against seeded stores.
