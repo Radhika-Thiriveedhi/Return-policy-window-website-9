@@ -108,7 +108,7 @@ def build_eligibility_pdf(purchase, report) -> BytesIO:
     story = [
         Paragraph("ReturnWindow · Return Eligibility Summary", title_style),
         Paragraph(
-            f"Reference {purchase.reference_code} · Generated from locked seller policy snapshot",
+            sanitize_pdf_text(f"Reference {purchase.reference_code} · Generated from locked seller policy snapshot"),
             subtitle_style,
         ),
     ]
