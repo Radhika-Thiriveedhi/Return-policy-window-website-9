@@ -16,7 +16,7 @@ from models.shop import Shop
 from services.deadline_service import calculate_deadline_date
 from services.eligibility_service import evaluate_eligibility, summarize_purchase_windows
 from services.invoice_service import build_eligibility_pdf, remove_uploaded_file, save_uploaded_file
-from services.notification_service import record_history, sync_customer_deadline_notifications
+from services.notification_service import get_notification_summary, record_history, sync_customer_deadline_notifications
 from services.policy_service import (
     compute_snapshot_deadline,
     ensure_custom_shop_product_policy,
@@ -730,3 +730,11 @@ def customer_purchases_api():
             ],
         }
     )
+
+
+
+@customer_bp.route("/api/notifications-count")
+@role_required("customer")
+def customer_notifications_count_api():
+    """Return unread, read, and total notifications JSON for the signed-in customer."""
+    return jsonify(get_notification_summary(current_user.id))
