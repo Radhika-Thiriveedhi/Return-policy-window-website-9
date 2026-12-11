@@ -70,3 +70,11 @@ def test_shop_owner_cannot_hit_customer_digest_or_score_apis(seeded_client):
     login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
     assert seeded_client.get("/customer/api/digest").status_code == 403
     assert seeded_client.get("/customer/api/protection-score").status_code == 403
+
+
+
+def test_customer_digest_respects_limit_parameter(seeded_app):
+    with seeded_app.app_context():
+        user = User.query.filter_by(email="ananya.sharma@example.com").first()
+        limited = build_customer_digest_items(user, limit=1)
+        assert len(limited) <= 1

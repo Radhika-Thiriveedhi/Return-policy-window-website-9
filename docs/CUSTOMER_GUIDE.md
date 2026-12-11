@@ -11,3 +11,5 @@
 - `GET /customer/api/digest` — Soonest-first list of open return deadlines.
 - `GET /customer/api/protection-score` — Receipt & proof completeness readiness score (`0–100`).
 - `GET /returns/api/ticket/<id>` — Single return claim detail JSON.
+
+- Buyer digest, proof score, and ticket detail APIs verified via pytest.
