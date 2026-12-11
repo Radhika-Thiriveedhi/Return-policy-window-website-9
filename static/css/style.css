@@ -585,3 +585,22 @@ tr:hover td {
   gap: 1rem;
   flex-wrap: wrap;
 }
+
+
+/* Keyboard Focus Accessibility & Motion Preferences */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

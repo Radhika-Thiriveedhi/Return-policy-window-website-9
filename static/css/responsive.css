@@ -93,7 +93,9 @@
     background: #ffffff;
   }
 
-  .card {
+  .card,
+  .tracker-card {
     box-shadow: none;
+    border-color: #999999;
   }
 }
