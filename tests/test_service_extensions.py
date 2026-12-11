@@ -11,3 +11,16 @@ def test_compute_business_days_between_handles_weekends_and_reverse():
     assert compute_business_days_between(date(2026, 12, 4), date(2026, 12, 8)) == 2
     assert compute_business_days_between(date(2026, 12, 8), date(2026, 12, 4)) == 0
     assert compute_business_days_between(date(2026, 12, 7), date(2026, 12, 7)) == 0
+
+
+
+def test_compute_refund_amount_and_policy_parameter_validation():
+    assert compute_refund_amount(200.0, 10.0, is_returnable=True) == (20.0, 180.0)
+    assert compute_refund_amount(200.0, 10.0, is_returnable=False) == (0.0, 0.0)
+    assert compute_refund_amount(-10.0, 5.0) == (0.0, 0.0)
+
+    assert validate_policy_parameters(14, "calendar", "original_payment", 0.0)[0] is True
+    assert validate_policy_parameters(-1, "calendar", "original_payment")[0] is False
+    assert validate_policy_parameters(14, "lunar", "original_payment")[0] is False
+    assert validate_policy_parameters(14, "calendar", "crypto")[0] is False
+    assert validate_policy_parameters(14, "calendar", "store_credit", 150.0)[0] is False
