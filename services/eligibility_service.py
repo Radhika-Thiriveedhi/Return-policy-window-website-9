@@ -287,7 +287,7 @@ def get_shop_request_breakdown(shop_requests: list) -> dict[str, int]:
 
 
 def _pct_ratio(numerator: int, denominator: int) -> float:
-    """Return one-decimal percentage ratio safely handling zero denominators."""
+    """Compute bounded 1-decimal percentage ratio safely for zero denominators."""
     return round((numerator / denominator) * 100.0, 1) if denominator > 0 else 0.0
 
 
