@@ -35,3 +35,15 @@ def test_shop_catalog_and_refund_metrics_apis_rbac(seeded_client):
 
     met_res = seeded_client.get("/shop/api/refund-metrics")
     assert met_res.status_code == 200 and "approval_rate_pct" in met_res.get_json()
+
+
+
+def test_is_past_or_today_iso_date_boundaries():
+    from utils.validators import is_past_or_today_iso
+
+    ref = date(2026, 12, 10)
+    assert is_past_or_today_iso("2026-12-10", ref) is True
+    assert is_past_or_today_iso("2026-12-01", ref) is True
+    assert is_past_or_today_iso("2026-12-11", ref) is False
+    assert is_past_or_today_iso("not-a-date", ref) is False
+    assert is_past_or_today_iso(None, ref) is False
