@@ -63,3 +63,10 @@ def test_admin_can_inspect_any_return_ticket_via_api(seeded_client, seeded_app):
 
     res = seeded_client.get(f"/returns/api/ticket/{tid}")
     assert res.status_code == 200 and "ticket_code" in res.get_json()
+
+
+
+def test_shop_owner_cannot_hit_customer_digest_or_score_apis(seeded_client):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    assert seeded_client.get("/customer/api/digest").status_code == 403
+    assert seeded_client.get("/customer/api/protection-score").status_code == 403
