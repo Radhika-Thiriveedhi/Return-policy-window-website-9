@@ -277,7 +277,7 @@ def list_expiring_soon_purchases(purchases: list, expiring_soon_days: int = 3) -
 
 
 def get_shop_request_breakdown(shop_requests: list) -> dict[str, int]:
-    """Group return ticket counts by lifecycle status for merchant analytics."""
+    """Aggregate merchant or platform return ticket counts across lifecycle states."""
     breakdown = {"pending": 0, "under_review": 0, "approved": 0, "rejected": 0, "refunded": 0, "cancelled": 0}
     for req in shop_requests:
         key = getattr(req, "status", "pending") or "pending"
