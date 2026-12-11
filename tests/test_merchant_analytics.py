@@ -20,3 +20,18 @@ def test_summarize_shop_catalog_and_refund_payouts(seeded_app):
         populated = summarize_refund_payouts(reqs)
         assert populated["total_requests"] == len(reqs)
         assert 0.0 <= populated["approval_rate_pct"] <= 100.0
+
+
+
+def test_shop_catalog_and_refund_metrics_apis_rbac(seeded_client):
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    assert seeded_client.get("/shop/api/catalog").status_code == 403
+    assert seeded_client.get("/shop/api/refund-metrics").status_code == 403
+
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    cat_res = seeded_client.get("/shop/api/catalog")
+    assert cat_res.status_code == 200
+    assert "products" in cat_res.get_json() and cat_res.get_json()["total_products"] >= 1
+
+    met_res = seeded_client.get("/shop/api/refund-metrics")
+    assert met_res.status_code == 200 and "approval_rate_pct" in met_res.get_json()
