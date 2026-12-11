@@ -45,3 +45,11 @@ def test_return_ticket_details_api_ownership_and_404(seeded_client, seeded_app):
 
     login_as(seeded_client, "marcus.chen@example.com", "Customer@123")
     assert seeded_client.get(f"/returns/api/ticket/{tid}").status_code == 403
+
+
+
+def test_format_currency_total_with_none_and_decimals():
+    from utils.helpers import format_currency_total
+
+    assert format_currency_total([10.5, None, 4.5], "USD") == "$15.00"
+    assert format_currency_total([], "INR") == "₹0.00"
