@@ -737,4 +737,6 @@ def customer_purchases_api():
 @role_required("customer")
 def customer_notifications_count_api():
     """Return unread, read, and total notifications JSON for the signed-in customer."""
-    return jsonify(get_notification_summary(current_user.id))
+    payload = get_notification_summary(current_user.id)
+    payload["user_id"] = current_user.id
+    return jsonify(payload)
