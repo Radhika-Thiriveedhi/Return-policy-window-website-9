@@ -286,10 +286,15 @@ def get_shop_request_breakdown(shop_requests: list) -> dict[str, int]:
 
 
 
+def _pct_ratio(numerator: int, denominator: int) -> float:
+    """Compute bounded 1-decimal percentage ratio safely for zero denominators."""
+    return round((numerator / denominator) * 100.0, 1) if denominator > 0 else 0.0
+
+
 def summarize_refund_payouts(requests_list: list) -> dict:
     """Aggregate merchant payout totals and approval rate percentage across return claims."""
     total = len(requests_list)
     approved = [r for r in requests_list if getattr(r, "status", "") in ("approved", "refunded")]
     total_refunded = round(sum(float(getattr(r, "refund_amount", 0.0) or 0.0) for r in approved), 2)
-    rate = round((len(approved) / total) * 100.0, 1) if total else 0.0
+    rate = _pct_ratio(len(approved), total)
     return {"total_requests": total, "approved_or_refunded": len(approved), "total_payout": total_refunded, "approval_rate_pct": rate}
