@@ -16,3 +16,16 @@ def test_compute_buyer_protection_score_and_digest(seeded_app):
         digest = build_customer_digest_items(user, limit=10)
         days = [item["days_remaining"] for item in digest]
         assert days == sorted(days)
+
+
+
+def test_customer_digest_and_protection_score_apis(seeded_client):
+    assert seeded_client.get("/customer/api/digest").status_code == 302
+    assert seeded_client.get("/customer/api/protection-score").status_code == 302
+
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    dig = seeded_client.get("/customer/api/digest")
+    assert dig.status_code == 200 and "items" in dig.get_json()
+
+    prot = seeded_client.get("/customer/api/protection-score")
+    assert prot.status_code == 200 and "tier" in prot.get_json()
