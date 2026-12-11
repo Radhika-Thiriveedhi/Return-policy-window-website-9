@@ -1,4 +1,4 @@
-"""Automated repository quality, security, and policy auditor for ReturnWindow."""
+"""Automated repository quality, security-header, and policy auditor for ReturnWindow."""
 import ast
 import os
 import sys
