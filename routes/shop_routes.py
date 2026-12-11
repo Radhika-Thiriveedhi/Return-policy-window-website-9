@@ -449,7 +449,7 @@ def shop_policies_api():
 @shop_bp.route("/api/requests-summary")
 @role_required("shop_owner")
 def shop_requests_summary_api():
-    """Return ticket lifecycle status breakdown for the merchant storefront."""
+    """Return JSON return-ticket status counts scoped to the merchant shop."""
     shop = _get_or_create_owner_shop()
     reqs = ReturnRequest.query.filter_by(shop_id=shop.id).all()
     return jsonify({"shop_id": shop.id, "total": len(reqs), "by_status": get_shop_request_breakdown(reqs)})
