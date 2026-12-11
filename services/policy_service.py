@@ -243,3 +243,13 @@ def validate_policy_parameters(return_days: int, day_type: str, refund_type: str
     if restocking_fee_pct < 0.0 or restocking_fee_pct > 100.0:
         return False, "Restocking fee percentage must be between 0 and 100."
     return True, ""
+
+
+
+def list_shop_policies_sorted(shop_id: int) -> list[ReturnPolicy]:
+    """List shop policies sorted by default flag, active state, and newest version."""
+    return (
+        ReturnPolicy.query.filter_by(shop_id=shop_id)
+        .order_by(ReturnPolicy.is_default.desc(), ReturnPolicy.is_active.desc(), ReturnPolicy.version.desc())
+        .all()
+    )
