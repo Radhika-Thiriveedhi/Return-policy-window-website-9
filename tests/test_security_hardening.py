@@ -72,3 +72,25 @@ def test_sanitize_csv_cell_prefixes_tab_and_cr():
 
     assert sanitize_csv_cell("\t=1+1") == "'\t=1+1"
     assert sanitize_csv_cell("\r@SUM(A1)") == "'\r@SUM(A1)"
+
+
+
+def test_all_static_js_files_have_zero_innerhtml_sinks():
+    from pathlib import Path
+
+    for js_file in Path("static/js").glob("*.js"):
+        assert ".innerHTML" not in js_file.read_text(encoding="utf-8")
+
+
+
+def test_other_customer_eligibility_check_api_blocked_403(seeded_client, seeded_app):
+    from models.purchase import Purchase
+    from models.user import User
+    from tests.conftest import login_as
+
+    with seeded_app.app_context():
+        uid = User.query.filter_by(email="ananya.sharma@example.com").first().id
+        pid = Purchase.query.filter_by(user_id=uid).first().id
+
+    login_as(seeded_client, "marcus.chen@example.com", "Customer@123")
+    assert seeded_client.get(f"/returns/api/eligibility-check/{pid}").status_code == 403
