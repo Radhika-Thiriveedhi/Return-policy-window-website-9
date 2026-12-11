@@ -22,6 +22,12 @@ document.addEventListener("DOMContentLoaded", () => {
             card.style.opacity = "0.78";
           }
           form.remove();
+          const navBadge = document.querySelector('.sidebar-link[href*="notifications"] .badge');
+          if (navBadge) {
+            const nextVal = Math.max(0, (parseInt(navBadge.textContent || "0", 10) || 0) - 1);
+            if (nextVal === 0) navBadge.remove();
+            else navBadge.textContent = String(nextVal);
+          }
         }
       } catch (_err) {
         form.submit();
