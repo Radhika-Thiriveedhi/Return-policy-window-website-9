@@ -22,7 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const emailInput = document.getElementById("login-email");
       const passwordInput = document.getElementById("login-password");
       if (emailInput && passwordInput) {
-        emailInput.value = btn.getAttribute("data-demo-email") || "";
+        const email = (btn.getAttribute("data-demo-email") || "").trim();
+        if (!email) return;
+        emailInput.value = email;
         passwordInput.value = btn.getAttribute("data-demo-password") || "";
         emailInput.focus();
       }
