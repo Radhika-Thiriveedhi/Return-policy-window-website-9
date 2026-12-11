@@ -95,6 +95,6 @@ def mask_email_address(email: str | None) -> str:
 
 
 def format_currency_total(values: list[float | int | None], currency: str = "USD") -> str:
-    """Sum numeric monetary amounts cleanly and format with currency prefix."""
+    """Aggregate optional numeric values safely and return formatted currency string."""
     total = sum(float(v or 0.0) for v in (values or []))
     return format_money(total, currency)
