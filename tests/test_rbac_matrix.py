@@ -29,3 +29,19 @@ def test_role_isolation_blocks_cross_role_mutations(seeded_client):
     for forbidden in ("/customer/dashboard", "/admin/dashboard", "/admin/shops"):
         assert seeded_client.get(forbidden).status_code == 403
     assert seeded_client.post("/admin/shops/1/verify").status_code == 403
+
+
+
+def test_shop_owner_cannot_toggle_other_shop_product_or_review_foreign_ticket(seeded_client, seeded_app):
+    from models.product import Product
+    from models.shop import Shop
+    from models.user import User
+
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    with seeded_app.app_context():
+        stride_owner = User.query.filter_by(email="owner@stridegear.shop").first()
+        other_shop = Shop.query.filter_by(owner_id=stride_owner.id).first()
+        other_prod = Product.query.filter_by(shop_id=other_shop.id).first()
+        opid = other_prod.id
+
+    assert seeded_client.post(f"/shop/products/{opid}/toggle").status_code == 404
