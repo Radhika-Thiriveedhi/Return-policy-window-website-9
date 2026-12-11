@@ -214,3 +214,17 @@ def classify_urgency_bucket(days_remaining: int, within_window: bool) -> str:
     if days_remaining <= 3:
         return "soon"
     return "safe"
+
+
+
+def compute_business_days_between(start_date: date, end_date: date) -> int:
+    """Count Mon-Fri business days elapsed between start_date and end_date."""
+    if end_date <= start_date:
+        return 0
+    count = 0
+    cursor = start_date
+    while cursor < end_date:
+        cursor += timedelta(days=1)
+        if cursor.weekday() < 5:
+            count += 1
+    return count
