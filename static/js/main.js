@@ -48,3 +48,16 @@ document.addEventListener("DOMContentLoaded", () => {
     syncRoleFields();
   }
 });
+
+
+/* Guard against accidental double-submission on POST forms */
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!form || form.method?.toLowerCase() !== "post") return;
+  const submitBtn = form.querySelector('button[type="submit"]:not([data-allow-repeat])');
+  if (submitBtn && !submitBtn.disabled) {
+    window.setTimeout(() => {
+      submitBtn.disabled = true;
+    }, 10);
+  }
+});
