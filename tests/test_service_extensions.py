@@ -42,3 +42,14 @@ def test_expiring_purchases_sorted_and_shop_breakdown(seeded_app):
         shop = Shop.query.first()
         sorted_pols = list_shop_policies_sorted(shop.id)
         assert len(sorted_pols) >= 1 and sorted_pols[0].is_default is True
+
+
+
+def test_notification_summary_consistency(seeded_app):
+    from models import User
+    from services.notification_service import get_notification_summary
+
+    with seeded_app.app_context():
+        user = User.query.filter_by(email="ananya.sharma@example.com").first()
+        summary = get_notification_summary(user.id)
+        assert summary["total"] == summary["unread"] + summary["read"]
