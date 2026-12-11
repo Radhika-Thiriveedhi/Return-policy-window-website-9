@@ -53,3 +53,20 @@ def test_format_currency_total_with_none_and_decimals():
 
     assert format_currency_total([10.5, None, 4.5], "USD") == "$15.00"
     assert format_currency_total([], "INR") == "₹0.00"
+
+
+
+def test_admin_can_inspect_any_return_ticket_via_api(seeded_client, seeded_app):
+    login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
+    with seeded_app.app_context():
+        tid = ReturnRequest.query.first().id
+
+    res = seeded_client.get(f"/returns/api/ticket/{tid}")
+    assert res.status_code == 200 and "ticket_code" in res.get_json()
+
+
+
+def test_shop_owner_cannot_hit_customer_digest_or_score_apis(seeded_client):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    assert seeded_client.get("/customer/api/digest").status_code == 403
+    assert seeded_client.get("/customer/api/protection-score").status_code == 403
