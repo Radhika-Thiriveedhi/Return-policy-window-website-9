@@ -243,7 +243,7 @@ def my_tickets_api():
 @return_bp.route("/api/eligibility-check/<int:purchase_id>")
 @role_required("customer")
 def eligibility_check_api(purchase_id: int):
-    """Return real-time five-point eligibility audit report JSON for a customer's purchase."""
+    """Expose full 5-point eligibility audit breakdown as JSON for purchase owner."""
     purchase = db.session.get(Purchase, purchase_id)
     if purchase is None:
         abort(404)
