@@ -53,6 +53,31 @@ def record_history(
     return entry
 
 
+def _emit_deadline_alert_if_new(
+    user_id: int,
+    purchase_id: int,
+    category: str,
+    title: str,
+    message: str,
+) -> int:
+    exists = Notification.query.filter_by(
+        user_id=user_id,
+        purchase_id=purchase_id,
+        category=category,
+    ).first()
+    if exists:
+        return 0
+    create_notification(
+        user_id=user_id,
+        purchase_id=purchase_id,
+        category=category,
+        title=title,
+        message=message,
+        link_url=f"/customer/purchase/{purchase_id}",
+    )
+    return 1
+
+
 def sync_customer_deadline_notifications(
     user,
     as_of: date | datetime | None = None,
@@ -78,44 +103,21 @@ def sync_customer_deadline_notifications(
         shop_name = purchase.shop.shop_name if purchase.shop else "Seller"
 
         if deadline.window_status == "expiring_soon":
-            exists = Notification.query.filter_by(
-                user_id=user.id,
-                purchase_id=purchase.id,
-                category="deadline_warning",
-            ).first()
-            if not exists:
-                create_notification(
-                    user_id=user.id,
-                    purchase_id=purchase.id,
-                    category="deadline_warning",
-                    title=f"Return window closing soon: {product_name}",
-                    message=(
-                        f"Your return window for {product_name} ({shop_name}) closes on "
-                        f"{deadline.deadline_date.strftime('%b %d, %Y')} — {deadline.countdown_label}."
-                    ),
-                    link_url=f"/customer/purchase/{purchase.id}",
-                )
-                created += 1
-
+            created += _emit_deadline_alert_if_new(
+                user.id,
+                purchase.id,
+                "deadline_warning",
+                f"Return window closing soon: {product_name}",
+                f"Your return window for {product_name} ({shop_name}) closes on {deadline.deadline_date.strftime('%b %d, %Y')} — {deadline.countdown_label}.",
+            )
         elif deadline.window_status == "expired":
-            exists = Notification.query.filter_by(
-                user_id=user.id,
-                purchase_id=purchase.id,
-                category="deadline_expired",
-            ).first()
-            if not exists:
-                create_notification(
-                    user_id=user.id,
-                    purchase_id=purchase.id,
-                    category="deadline_expired",
-                    title=f"Return window expired: {product_name}",
-                    message=(
-                        f"The {purchase.snapshot_return_days}-day return period for {product_name} "
-                        f"({shop_name}) ended on {deadline.deadline_date.strftime('%b %d, %Y')}."
-                    ),
-                    link_url=f"/customer/purchase/{purchase.id}",
-                )
-                created += 1
+            created += _emit_deadline_alert_if_new(
+                user.id,
+                purchase.id,
+                "deadline_expired",
+                f"Return window expired: {product_name}",
+                f"The {purchase.snapshot_return_days}-day return period for {product_name} ({shop_name}) ended on {deadline.deadline_date.strftime('%b %d, %Y')}.",
+            )
 
     if created:
         db.session.commit()
