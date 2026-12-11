@@ -81,9 +81,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const loadShopProducts = async (shopId) => {
     if (!shopId || !productSelect) return;
+    shopProducts = [];
     setSelectPlaceholder(productSelect, "Loading products...");
     try {
-      const res = await fetch(`/customer/api/shop-data/${shopId}`);
+      const res = await fetch(`/customer/api/shop-data/${encodeURIComponent(shopId)}`);
       if (!res.ok) return;
       const data = await res.json();
       shopProducts = data.products || [];
