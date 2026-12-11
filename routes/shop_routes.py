@@ -233,6 +233,29 @@ def _resolve_shop_product_id(shop: Shop, product_id_raw: int | None) -> int | No
     return prod.id if (prod and prod.shop_id == shop.id) else None
 
 
+def _build_policy_kwargs(shop: Shop, fields: dict, fallback_refund: str | None = None) -> dict:
+    """Build validated keyword payload shared by add_policy and edit_policy."""
+    target_product_id = _resolve_shop_product_id(shop, fields["product_id_raw"])
+    tz_val = fields["tz_name"] if is_valid_timezone(fields["tz_name"]) else shop.default_timezone
+    refund_val = fields["refund_type"] if fields["refund_type"] in dict(REFUND_TYPES) else (fallback_refund or "original_payment")
+    return {
+        "title": fields["title"],
+        "return_days": fields["return_days"],
+        "day_type": fields["day_type"],
+        "inclusive_deadline": fields["inclusive"],
+        "conditions": fields["conditions"],
+        "refund_type": refund_val,
+        "requires_receipt": fields["requires_receipt"],
+        "requires_original_packaging": fields["requires_packaging"],
+        "requires_unused": fields["requires_unused"],
+        "restocking_fee_pct": fields["restocking_fee"] or 0.0,
+        "product_id": target_product_id,
+        "category_scope": fields["category_scope"] or None,
+        "is_default": fields["is_default"] and target_product_id is None,
+        "_tz": tz_val,
+    }
+
+
 def _render_policy_view(template_name: str, status_code: int = 200, **ctx):
     rendered = render_template(
         template_name,
@@ -260,31 +283,14 @@ def add_policy():
             errors.append("Return period must be 0 or more days.")
         if f["refund_type"] not in dict(REFUND_TYPES):
             errors.append("Select a valid refund type.")
-        tz_name = f["tz_name"] if is_valid_timezone(f["tz_name"]) else shop.default_timezone
-        target_product_id = _resolve_shop_product_id(shop, f["product_id_raw"])
-
         if errors:
             for msg in errors:
                 flash(msg, "danger")
             return _render_policy_view("shop/add_policy.html", status_code=400, shop=shop, products=products, form_data=request.form)
 
-        create_policy(
-            shop=shop,
-            title=f["title"],
-            return_days=f["return_days"],
-            day_type=f["day_type"],
-            inclusive_deadline=f["inclusive"],
-            timezone_name=tz_name,
-            conditions=f["conditions"],
-            refund_type=f["refund_type"],
-            requires_receipt=f["requires_receipt"],
-            requires_original_packaging=f["requires_packaging"],
-            requires_unused=f["requires_unused"],
-            restocking_fee_pct=f["restocking_fee"] or 0.0,
-            product_id=target_product_id,
-            category_scope=f["category_scope"] or None,
-            is_default=f["is_default"] and target_product_id is None,
-        )
+        kwargs = _build_policy_kwargs(shop, f)
+        tz_name = kwargs.pop("_tz")
+        create_policy(shop=shop, timezone_name=tz_name, **kwargs)
         db.session.commit()
         flash("Return policy published for future purchases.", "success")
         return redirect(url_for("shop.policies"))
@@ -310,25 +316,9 @@ def edit_policy(policy_id: int):
             flash("Valid policy title and return days are required.", "danger")
             return _render_policy_view("shop/edit_policy.html", status_code=400, shop=shop, policy=policy, products=products)
 
-        target_product_id = _resolve_shop_product_id(shop, f["product_id_raw"])
-        update_policy(
-            policy,
-            title=f["title"],
-            return_days=f["return_days"],
-            day_type=f["day_type"],
-            inclusive_deadline=f["inclusive"],
-            timezone=f["tz_name"] if is_valid_timezone(f["tz_name"]) else shop.default_timezone,
-            conditions=f["conditions"],
-            refund_type=f["refund_type"] if f["refund_type"] in dict(REFUND_TYPES) else policy.refund_type,
-            requires_receipt=f["requires_receipt"],
-            requires_original_packaging=f["requires_packaging"],
-            requires_unused=f["requires_unused"],
-            restocking_fee_pct=f["restocking_fee"] or 0.0,
-            product_id=target_product_id,
-            category_scope=f["category_scope"] or None,
-            is_default=f["is_default"] and target_product_id is None,
-            is_active=is_active,
-        )
+        kwargs = _build_policy_kwargs(shop, f, fallback_refund=policy.refund_type)
+        tz_name = kwargs.pop("_tz")
+        update_policy(policy, timezone=tz_name, is_active=is_active, **kwargs)
         db.session.commit()
         flash(
             f"Updated '{policy.title}' (v{policy.version}). Existing customer purchase snapshots remain untouched.",
