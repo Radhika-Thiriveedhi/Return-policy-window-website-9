@@ -302,7 +302,7 @@ def summarize_refund_payouts(requests_list: list) -> dict:
 
 
 def compute_buyer_protection_score(purchases: list) -> dict:
-    """Score a buyer's overall proof completeness and active-window readiness (0-100)."""
+    """Calculate 0-100 buyer receipt readiness score based on recorded proof completeness."""
     if not purchases:
         return {"purchases": 0, "with_proof": 0, "score": 0, "tier": "Starter"}
     with_proof = sum(1 for p in purchases if p.invoice_filename or (p.order_number and p.order_number.strip()))
