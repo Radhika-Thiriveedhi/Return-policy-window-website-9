@@ -3,26 +3,23 @@ from models import Product, Purchase, ReturnPolicy, Shop, User
 from utils.seed import seed_demo_data
 
 
+def _table_counts() -> dict[str, int]:
+    return {
+        "users": User.query.count(),
+        "shops": Shop.query.count(),
+        "products": Product.query.count(),
+        "policies": ReturnPolicy.query.count(),
+        "purchases": Purchase.query.count(),
+    }
+
+
 def test_seed_demo_data_is_idempotent(seeded_app):
     with seeded_app.app_context():
-        before = (
-            User.query.count(),
-            Shop.query.count(),
-            Product.query.count(),
-            ReturnPolicy.query.count(),
-            Purchase.query.count(),
-        )
+        before = _table_counts()
         seed_demo_data()
-        after = (
-            User.query.count(),
-            Shop.query.count(),
-            Product.query.count(),
-            ReturnPolicy.query.count(),
-            Purchase.query.count(),
-        )
+        after = _table_counts()
         assert before == after
-        assert before[0] >= 7 and before[1] >= 4 and before[3] >= 5
-
+        assert before["users"] >= 7 and before["shops"] >= 4 and before["policies"] >= 5
 
 
 def test_seeded_shops_each_have_default_policy(seeded_app):
