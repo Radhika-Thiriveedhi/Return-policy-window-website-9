@@ -1,4 +1,4 @@
-"""Regression tests for buyer protection score, deadline digest, ticket API, and totals."""
+"""Comprehensive tests for buyer readiness scores, deadline digests, and ticket JSON endpoints."""
 from models import Purchase, ReturnRequest, User
 from services.eligibility_service import compute_buyer_protection_score
 from services.notification_service import build_customer_digest_items
