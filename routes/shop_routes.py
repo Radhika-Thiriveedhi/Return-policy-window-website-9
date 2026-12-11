@@ -234,7 +234,7 @@ def _resolve_shop_product_id(shop: Shop, product_id_raw: int | None) -> int | No
 
 
 def _build_policy_kwargs(shop: Shop, fields: dict, fallback_refund: str | None = None) -> dict:
-    """Build normalized create_policy/update_policy keyword arguments from parsed form data."""
+    """Build validated keyword payload shared by add_policy and edit_policy."""
     target_product_id = _resolve_shop_product_id(shop, fields["product_id_raw"])
     tz_val = fields["tz_name"] if is_valid_timezone(fields["tz_name"]) else shop.default_timezone
     refund_val = fields["refund_type"] if fields["refund_type"] in dict(REFUND_TYPES) else (fallback_refund or "original_payment")
