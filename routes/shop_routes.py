@@ -13,7 +13,7 @@ from models.purchase import Purchase
 from models.return_policy import DAY_TYPES, REFUND_TYPES, ReturnPolicy
 from models.return_request import ReturnRequest
 from models.shop import Shop
-from services.eligibility_service import get_shop_request_breakdown
+from services.eligibility_service import get_shop_request_breakdown, summarize_refund_payouts
 from services.notification_service import create_notification, record_history
 from services.policy_service import create_policy, summarize_shop_catalog, update_policy
 from utils.decorators import role_required
@@ -468,3 +468,15 @@ def shop_catalog_api():
         for p in products_list
     ]
     return jsonify(payload)
+
+
+
+@shop_bp.route("/api/refund-metrics")
+@role_required("shop_owner")
+def shop_refund_metrics_api():
+    """Expose merchant approval rate and refunded disbursement totals over JSON."""
+    shop = _get_or_create_owner_shop()
+    reqs = ReturnRequest.query.filter_by(shop_id=shop.id).all()
+    metrics = summarize_refund_payouts(reqs)
+    metrics["shop_id"] = shop.id
+    return jsonify(metrics)
