@@ -59,3 +59,17 @@ def test_customer_cannot_delete_purchase_with_active_return_request(seeded_clien
     assert res.status_code == 200
     with seeded_app.app_context():
         assert Purchase.query.filter_by(id=pid).first() is not None
+
+
+
+def test_customer_profile_updates_lead_days_bounds(seeded_client, seeded_app):
+    from models.user import User
+
+    login_as(seeded_client, "ananya.sharma@example.com", "Customer@123")
+    seeded_client.post(
+        "/customer/profile",
+        data={"action": "profile", "name": "Ananya Sharma", "timezone": "Asia/Kolkata", "alert_lead_days": "99"},
+        follow_redirects=True,
+    )
+    with seeded_app.app_context():
+        assert User.query.filter_by(email="ananya.sharma@example.com").first().alert_lead_days == 14
