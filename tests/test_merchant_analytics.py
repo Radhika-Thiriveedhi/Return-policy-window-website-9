@@ -55,3 +55,9 @@ def test_shop_dashboard_and_catalog_counts_align(seeded_client):
     ov = seeded_client.get("/shop/api/overview").get_json()
     cat = seeded_client.get("/shop/api/catalog").get_json()
     assert ov["products"] == cat["active_products"]
+
+
+
+def test_shop_api_requires_authentication(seeded_client):
+    assert seeded_client.get("/shop/api/catalog").status_code == 302
+    assert seeded_client.get("/shop/api/refund-metrics").status_code == 302
