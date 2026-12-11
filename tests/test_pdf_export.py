@@ -36,3 +36,10 @@ def test_sanitize_pdf_text_escapes_xml_characters(seeded_app):
         rep = evaluate_eligibility(p)
         pdf = build_eligibility_pdf(p, rep).getvalue()
         assert pdf.startswith(b"%PDF-")
+
+
+
+def test_sanitize_pdf_text_handles_none():
+    from services.invoice_service import sanitize_pdf_text
+
+    assert sanitize_pdf_text(None) == ""
