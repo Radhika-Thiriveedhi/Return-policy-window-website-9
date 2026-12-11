@@ -749,3 +749,14 @@ def customer_digest_api():
     """Return soonest-expiring open return deadlines for the signed-in buyer."""
     items = build_customer_digest_items(current_user)
     return jsonify({"count": len(items), "items": items})
+
+
+
+@customer_bp.route("/api/protection-score")
+@role_required("customer")
+def customer_protection_score_api():
+    """Return buyer receipt & proof completeness score JSON."""
+    purchases = Purchase.query.filter_by(user_id=current_user.id).all()
+    payload = compute_buyer_protection_score(purchases)
+    payload["user_id"] = current_user.id
+    return jsonify(payload)
