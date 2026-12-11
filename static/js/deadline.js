@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const runSimulation = async () => {
     const payload = {
       purchase_date: simForm.querySelector('[name="purchase_date"]')?.value,
-      return_days: simForm.querySelector('[name="return_days"]')?.value,
+      return_days: Math.max(0, parseInt(simForm.querySelector('[name="return_days"]')?.value || "7", 10) || 0),
       day_type: simForm.querySelector('[name="day_type"]')?.value,
       timezone: simForm.querySelector('[name="timezone"]')?.value,
       inclusive_deadline: simForm.querySelector('[name="inclusive_deadline"]')?.checked
@@ -53,7 +53,7 @@ document.addEventListener("DOMContentLoaded", () => {
           : `Strict cutoff before 00:00 on ${data.deadline_date} (${data.timezone_name})`;
       }
     } catch (_err) {
-      // Fallback gracefully if offline
+      if (countdownEl) countdownEl.textContent = "Offline — recalculates when reconnected";
     }
   };
 
