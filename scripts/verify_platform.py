@@ -1,4 +1,4 @@
-"""Isolated in-memory runtime smoke verification runner for ReturnWindow."""
+"""Isolated end-to-end smoke verification suite for ReturnWindow."""
 import os
 import sys
 
