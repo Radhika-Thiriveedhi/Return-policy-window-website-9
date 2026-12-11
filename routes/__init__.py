@@ -135,4 +135,6 @@ def platform_overview_api():
 @public_bp.route("/api/policies/public-stats")
 def public_policy_stats_api():
     """Return aggregated public policy distribution statistics without sensitive user data."""
-    return jsonify(get_policy_adoption_summary())
+    data = get_policy_adoption_summary()
+    data["status"] = "ok"
+    return jsonify(data)
