@@ -72,3 +72,11 @@ def test_sanitize_csv_cell_prefixes_tab_and_cr():
 
     assert sanitize_csv_cell("\t=1+1") == "'\t=1+1"
     assert sanitize_csv_cell("\r@SUM(A1)") == "'\r@SUM(A1)"
+
+
+
+def test_all_static_js_files_have_zero_innerhtml_sinks():
+    from pathlib import Path
+
+    for js_file in Path("static/js").glob("*.js"):
+        assert ".innerHTML" not in js_file.read_text(encoding="utf-8")
