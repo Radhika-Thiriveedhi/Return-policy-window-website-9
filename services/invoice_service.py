@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from xml.sax.saxutils import escape as xml_escape
 from io import BytesIO
 from pathlib import Path
 
@@ -48,6 +49,11 @@ def remove_uploaded_file(destination_dir: str, filename: str | None) -> None:
     target = (base / filename).resolve()
     if target.parent == base and target.is_file():
         target.unlink()
+
+
+def sanitize_pdf_text(text: str | None) -> str:
+    """Escape XML special characters before passing strings to ReportLab Paragraph."""
+    return xml_escape(str(text or ""))
 
 
 def build_eligibility_pdf(purchase, report) -> BytesIO:
@@ -102,7 +108,7 @@ def build_eligibility_pdf(purchase, report) -> BytesIO:
     story = [
         Paragraph("ReturnWindow · Return Eligibility Summary", title_style),
         Paragraph(
-            f"Reference {purchase.reference_code} · Generated from locked seller policy snapshot",
+            sanitize_pdf_text(f"Reference {purchase.reference_code} · Generated from locked seller policy snapshot"),
             subtitle_style,
         ),
     ]
@@ -157,7 +163,7 @@ def build_eligibility_pdf(purchase, report) -> BytesIO:
             [
                 chk.label,
                 "PASS" if chk.passed else "FAIL",
-                Paragraph(chk.detail, body_style),
+                Paragraph(sanitize_pdf_text(chk.detail), body_style),
             ]
         )
 
@@ -183,7 +189,7 @@ def build_eligibility_pdf(purchase, report) -> BytesIO:
     if purchase.snapshot_conditions:
         story.append(Spacer(1, 10))
         story.append(Paragraph("Locked Seller Return Conditions", section_style))
-        story.append(Paragraph(purchase.snapshot_conditions, body_style))
+        story.append(Paragraph(sanitize_pdf_text(purchase.snapshot_conditions), body_style))
 
     doc.build(story)
     buffer.seek(0)
