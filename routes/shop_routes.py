@@ -474,7 +474,7 @@ def shop_catalog_api():
 @shop_bp.route("/api/refund-metrics")
 @role_required("shop_owner")
 def shop_refund_metrics_api():
-    """Return payout metrics and approval ratio JSON for the merchant storefront."""
+    """Expose merchant approval rate and refunded disbursement totals over JSON."""
     shop = _get_or_create_owner_shop()
     reqs = ReturnRequest.query.filter_by(shop_id=shop.id).all()
     metrics = summarize_refund_payouts(reqs)
