@@ -72,3 +72,17 @@ CONFIG_MAP = {
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
+
+
+
+def audit_environment_config(env_name: str | None = None) -> list[str]:
+    """Audit SECRET_KEY and secure cookie settings for the selected config profile."""
+    profile = (env_name or os.environ.get("FLASK_ENV", "development")).lower()
+    cfg = CONFIG_MAP.get(profile, DevelopmentConfig)
+    warnings: list[str] = []
+    if profile == "production":
+        if "dev-secret" in cfg.SECRET_KEY:
+            warnings.append("Default development SECRET_KEY is active in production.")
+        if not cfg.SESSION_COOKIE_SECURE:
+            warnings.append("SESSION_COOKIE_SECURE should be enabled under HTTPS production.")
+    return warnings
