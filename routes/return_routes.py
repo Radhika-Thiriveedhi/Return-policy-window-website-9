@@ -276,5 +276,6 @@ def ticket_details_api(request_id: int):
             "reason": ticket.reason,
             "requested_resolution": ticket.requested_resolution,
             "refund_amount": ticket.refund_amount,
+            "purchase_id": ticket.purchase_id,
         }
     )
