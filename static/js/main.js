@@ -22,7 +22,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const emailInput = document.getElementById("login-email");
       const passwordInput = document.getElementById("login-password");
       if (emailInput && passwordInput) {
-        emailInput.value = btn.getAttribute("data-demo-email") || "";
+        const email = (btn.getAttribute("data-demo-email") || "").trim();
+        if (!email) return;
+        emailInput.value = email;
         passwordInput.value = btn.getAttribute("data-demo-password") || "";
         emailInput.focus();
       }
@@ -44,5 +46,18 @@ document.addEventListener("DOMContentLoaded", () => {
   if (roleRadios.length) {
     roleRadios.forEach((r) => r.addEventListener("change", syncRoleFields));
     syncRoleFields();
+  }
+});
+
+
+/* Guard against accidental double-submission on POST forms */
+document.addEventListener("submit", (event) => {
+  const form = event.target;
+  if (!form || form.method?.toLowerCase() !== "post") return;
+  const submitBtn = form.querySelector('button[type="submit"]:not([data-allow-repeat])');
+  if (submitBtn && !submitBtn.disabled) {
+    window.setTimeout(() => {
+      submitBtn.disabled = true;
+    }, 10);
   }
 });
