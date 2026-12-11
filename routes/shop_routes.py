@@ -464,7 +464,7 @@ def shop_catalog_api():
     products_list = Product.query.filter_by(shop_id=shop.id).order_by(Product.product_name.asc()).all()
     payload = summarize_shop_catalog(shop.id)
     payload["products"] = [
-        {"id": p.id, "product_name": p.product_name, "category": p.category, "unit_price": p.unit_price, "is_active": p.is_active}
+        {"id": p.id, "product_name": p.product_name, "category": p.category, "sku": p.sku, "unit_price": p.unit_price, "is_active": p.is_active}
         for p in products_list
     ]
     return jsonify(payload)
