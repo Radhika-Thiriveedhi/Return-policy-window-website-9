@@ -23,3 +23,9 @@ def test_truncate_label_and_currency_fallbacks():
     assert truncate_label("Abc", 2) == "A…"
     assert format_money(10, "UNKNOWN") == "$10.00"
     assert mask_email_address("a@b.io") == "a***@b.io"
+
+
+
+def test_generate_reference_code_uniqueness():
+    codes = {generate_reference_code("RW") for _ in range(25)}
+    assert len(codes) == 25
