@@ -138,7 +138,7 @@ def get_notification_summary(user_id: int) -> dict[str, int]:
 
 
 def build_customer_digest_items(user, limit: int = 5) -> list[dict]:
-    """Return top upcoming return deadline digest entries ordered soonest-first."""
+    """Build soonest-first open return deadline digest cards for a buyer."""
     lead_days = max(1, int(getattr(user, "alert_lead_days", 3) or 3))
     digest = []
     for p in getattr(user, "purchases", []):
