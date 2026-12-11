@@ -47,3 +47,11 @@ def test_is_past_or_today_iso_date_boundaries():
     assert is_past_or_today_iso("2026-12-11", ref) is False
     assert is_past_or_today_iso("not-a-date", ref) is False
     assert is_past_or_today_iso(None, ref) is False
+
+
+
+def test_shop_dashboard_and_catalog_counts_align(seeded_client):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    ov = seeded_client.get("/shop/api/overview").get_json()
+    cat = seeded_client.get("/shop/api/catalog").get_json()
+    assert ov["products"] == cat["active_products"]
