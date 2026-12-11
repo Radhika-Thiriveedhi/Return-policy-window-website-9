@@ -261,3 +261,15 @@ def compute_refund_amount(gross_amount: float, restocking_fee_pct: float, is_ret
     pct = max(0.0, min(100.0, float(restocking_fee_pct or 0.0)))
     fee = round(float(gross_amount) * (pct / 100.0), 2)
     return fee, round(max(0.0, float(gross_amount) - fee), 2)
+
+
+
+def list_expiring_soon_purchases(purchases: list, expiring_soon_days: int = 3) -> list:
+    """Return eligible purchases expiring within threshold ordered soonest-first."""
+    matched = []
+    for p in purchases:
+        rep = evaluate_eligibility(p, expiring_soon_days=expiring_soon_days)
+        if rep.overall_status == "expiring_soon" and rep.is_eligible:
+            matched.append((rep.deadline.days_remaining, p))
+    matched.sort(key=lambda item: item[0])
+    return [item[1] for item in matched]
