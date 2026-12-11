@@ -15,7 +15,7 @@ from models.return_request import ReturnRequest
 from models.shop import Shop
 from services.eligibility_service import get_shop_request_breakdown
 from services.notification_service import create_notification, record_history
-from services.policy_service import create_policy, update_policy
+from services.policy_service import create_policy, summarize_shop_catalog, update_policy
 from utils.decorators import role_required
 from utils.helpers import CATEGORY_CHOICES, TIMEZONE_CHOICES
 from utils.validators import is_valid_timezone, parse_non_negative_float, parse_positive_int
@@ -453,3 +453,18 @@ def shop_requests_summary_api():
     shop = _get_or_create_owner_shop()
     reqs = ReturnRequest.query.filter_by(shop_id=shop.id).all()
     return jsonify({"shop_id": shop.id, "total": len(reqs), "by_status": get_shop_request_breakdown(reqs)})
+
+
+
+@shop_bp.route("/api/catalog")
+@role_required("shop_owner")
+def shop_catalog_api():
+    """Return active storefront products and catalog counts as JSON."""
+    shop = _get_or_create_owner_shop()
+    products_list = Product.query.filter_by(shop_id=shop.id).order_by(Product.product_name.asc()).all()
+    payload = summarize_shop_catalog(shop.id)
+    payload["products"] = [
+        {"id": p.id, "product_name": p.product_name, "category": p.category, "sku": p.sku, "unit_price": p.unit_price, "is_active": p.is_active}
+        for p in products_list
+    ]
+    return jsonify(payload)
