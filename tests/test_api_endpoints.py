@@ -58,3 +58,14 @@ def test_phase2_diagnostic_apis_and_permissions(seeded_client, seeded_app):
     elig = seeded_client.get(f"/returns/api/eligibility-check/{pid}")
     assert elig.status_code == 200 and "checks" in elig.get_json()
     assert seeded_client.get("/returns/api/eligibility-check/999999").status_code == 404
+
+
+
+def test_shop_and_admin_request_breakdown_apis(seeded_client):
+    login_as(seeded_client, "owner@soundcraft.shop", "ShopOwner@123")
+    sr = seeded_client.get("/shop/api/requests-summary")
+    assert sr.status_code == 200 and "by_status" in sr.get_json()
+
+    login_as(seeded_client, "admin@returnwindow.app", "Admin@123")
+    ar = seeded_client.get("/admin/api/requests-breakdown")
+    assert ar.status_code == 200 and "by_status" in ar.get_json()
