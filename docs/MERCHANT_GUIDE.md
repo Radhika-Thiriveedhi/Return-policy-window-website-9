@@ -10,3 +10,5 @@
 - `GET /shop/api/catalog` — Full product inventory and active/inactive breakdown.
 - `GET /shop/api/policies` — Ordered policy registry with version metadata.
 - `GET /shop/api/refund-metrics` — Approval rate percentage and total refunded payouts.
+
+- Catalog, refund-metrics, and date guardrails verified with pytest.
