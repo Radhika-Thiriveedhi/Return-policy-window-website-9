@@ -76,7 +76,7 @@ CONFIG_MAP = {
 
 
 def audit_environment_config(env_name: str | None = None) -> list[str]:
-    """Return security configuration warnings for the selected environment profile."""
+    """Audit SECRET_KEY and secure cookie settings for the selected config profile."""
     profile = (env_name or os.environ.get("FLASK_ENV", "development")).lower()
     cfg = CONFIG_MAP.get(profile, DevelopmentConfig)
     warnings: list[str] = []
