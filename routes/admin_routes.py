@@ -15,7 +15,7 @@ from models.return_policy import ReturnPolicy
 from models.return_request import ReturnRequest
 from models.shop import Shop
 from models.user import User
-from services.eligibility_service import evaluate_eligibility
+from services.eligibility_service import evaluate_eligibility, get_shop_request_breakdown
 from services.policy_service import get_policy_adoption_summary
 from utils.decorators import role_required
 from utils.validators import sanitize_csv_cell
@@ -303,3 +303,12 @@ def admin_shops_api():
             ],
         }
     )
+
+
+
+@admin_bp.route("/api/requests-breakdown")
+@role_required("admin")
+def admin_requests_breakdown_api():
+    """Expose platform-wide return request counts by status for admins."""
+    all_reqs = ReturnRequest.query.all()
+    return jsonify({"total": len(all_reqs), "by_status": get_shop_request_breakdown(all_reqs)})
