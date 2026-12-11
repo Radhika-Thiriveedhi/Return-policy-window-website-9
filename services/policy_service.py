@@ -253,3 +253,11 @@ def list_shop_policies_sorted(shop_id: int) -> list[ReturnPolicy]:
         .order_by(ReturnPolicy.is_default.desc(), ReturnPolicy.is_active.desc(), ReturnPolicy.version.desc())
         .all()
     )
+
+
+
+def summarize_shop_catalog(shop_id: int) -> dict[str, int]:
+    """Summarize total, active, and inactive product counts for a storefront."""
+    total = Product.query.filter_by(shop_id=shop_id).count()
+    active = Product.query.filter_by(shop_id=shop_id, is_active=True).count()
+    return {"shop_id": shop_id, "total_products": total, "active_products": active, "inactive_products": max(0, total - active)}
