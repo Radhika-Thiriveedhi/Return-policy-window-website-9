@@ -14,7 +14,8 @@ document.addEventListener("DOMContentLoaded", () => {
       returnDaysInput.value = 0;
     }
     if (policySummaryOut) {
-      const days = Number(returnDaysInput.value || 0);
+      const days = Math.max(0, Number(returnDaysInput.value || 0));
+    if (Number(returnDaysInput.value) < 0) returnDaysInput.value = 0;
       const dayType = dayTypeSelect ? dayTypeSelect.value : "calendar";
       const incText = inclusiveBox && !inclusiveBox.checked ? "strict before-date cutoff" : "inclusive until 23:59";
       policySummaryOut.textContent = isFinalSale || days === 0
